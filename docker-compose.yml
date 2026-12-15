@@ -118,7 +118,11 @@ services:
       N8N_PERSONALIZATION_ENABLED: 'false'
       GEMINI_ENABLED: ${GEMINI_ENABLED:-false}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_API_KEY_2: ${GEMINI_API_KEY_2:-}
+      GEMINI_API_KEY_3: ${GEMINI_API_KEY_3:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_MODEL_2: ${GEMINI_MODEL_2:-gemini-3.5-flash-lite}
+      GEMINI_MODEL_3: ${GEMINI_MODEL_3:-gemini-3.5-flash-lite}
       N8N_DEFAULT_LOCALE: es
       GENERIC_TIMEZONE: ${TZ:-America/Lima}
       TZ: ${TZ:-America/Lima}
@@ -137,9 +141,9 @@ services:
       CHAT_ALLOWED_ORIGIN: ${CHAT_ALLOWED_ORIGIN:-http://localhost:8080}
     volumes:
       - n8n_data:/home/node/.n8n
-      - ./n8n/workflows:/workflows:ro
-      - ./scripts/n8n-start.sh:/opt/balto/n8n-start.sh:ro
-      - ./scripts/n8n-prepare.cjs:/opt/balto/n8n-prepare.cjs:ro
+      - ./n8n/workflows:/workflows:ro,Z
+      - ./scripts/n8n-start.sh:/opt/balto/n8n-start.sh:ro,Z
+      - ./scripts/n8n-prepare.cjs:/opt/balto/n8n-prepare.cjs:ro,Z
     networks: [backend]
     healthcheck:
       test: ['CMD', 'node', '-e', 'fetch("http://127.0.0.1:5678/healthz").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))']

@@ -250,8 +250,9 @@ y se rechazan si añaden cifras ausentes en los datos de referencia. Si no hay c
 API falla, se usan las reglas originales.
 
 En el servidor, desde el repositorio, ejecuta
-`python3 scripts/configure-gemini.py --env .env` y pega la clave en el prompt
-oculto. Después ejecuta `sudo docker compose up -d --force-recreate n8n`.
+`python3 scripts/configure-gemini.py --env .env --keys 3` y pega las tres claves
+en los prompts ocultos. Para una sola clave, omite `--keys 3`. Después ejecuta
+`sudo docker compose up -d --force-recreate n8n`.
 El modelo predeterminado es `gemini-3.5-flash-lite`; se puede cambiar con
 `--model`. Para desactivarlo, configura `GEMINI_ENABLED=false` y recrea n8n.
 La respuesta JSON del webhook incluye `engine: gemini` cuando la clasificación
