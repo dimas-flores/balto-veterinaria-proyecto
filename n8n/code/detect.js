@@ -110,7 +110,7 @@ const previousBudget = input.body?.shoppingBudget;
 const hasBudgetContext = ['perro', 'gato'].includes(previousSpecies) && typeof previousBudget === 'number' &&
   Number.isFinite(previousBudget) && previousBudget > 0 && previousBudget < 10000;
 const knownSearch = knownCategory || hasBudgetContext;
-const speciesFollowUp = !!explicitSpecies && /^(?:[¿¡]\s*)?(?:y\s+)?(?:es\s+|para\s+(?:mi\s+|un[ao]?\s+)?)?(?:perr[oa]s?|gat[oa]s?)[?!.,\s]*$/.test(text);
+const speciesFollowUp = !!explicitSpecies && /^(?:[¿¡]\s*)?(?:y\s+)?(?:el\s+de\s+|es\s+|para\s+(?:mi\s+|un[ao]?\s+)?)?(?:perr[oa]s?|gat[oa]s?)[?!.,\s]*$/.test(text);
 const ageSpeciesFollowUp = !!ageMatch && !!explicitSpecies && /^(?:[¿¡]\s*)?(?:y\s+)?(?:es\s+|para\s+(?:mi\s+|un[ao]?\s+)?)?(?:perr[oa]s?|gat[oa]s?)\s+(?:cachorr[oa]s?|gatit[oa]s?|adult[oa]s?)[?!.,\s]*$/.test(text);
 const ordering = /\b(?:mas baratos?|mas baratas?|menor precio)\b/.test(text) ? 'price'
   : /\b(?:mas caros?|mas caras?|mayor precio)\b/.test(text) ? 'price_desc' : '';
@@ -119,7 +119,7 @@ const resultLimit = countMatch ? ({uno:1, una:1, dos:2, tres:3, cuatro:4, cinco:
 const entireCatalog = /\b(?:todos los productos|todo el catalogo|catalogo completo)\b/.test(text);
 const catalogView = ordering || /^(?:[¿¡]\s*)?(?:los mas baratos|menor precio|(?:y )?(?:el )?mas barato)[?!.,\s]*$/.test(text) ? 'price'
   : /^(?:[¿¡]\s*)?(?:solo disponibles|solo en stock)[?!.,\s]*$/.test(text) ? 'available' : '';
-const size = text.match(/^(?:[¿¡]\s*)?(?:y\s+)?(?:tiene[ns]?\s+)?(?:en|de)\s+(\d{1,3})\s*(kg|g|ml|l)[?!.,\s]*$/);
+const size = text.match(/^(?:[¿¡]\s*)?(?:y\s+)?(?:tiene[ns]?\s+)?(?:(?:el\s+)?de|en)\s+(\d{1,3})\s*(kg|g|ml|l)[?!.,\s]*$/);
 const previousProduct = input.body?.shoppingProduct;
 if (size && rememberedSku && typeof previousProduct === 'string' && previousProduct.length <= 100) {
   intent = 'product';

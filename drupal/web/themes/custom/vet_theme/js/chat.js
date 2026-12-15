@@ -71,8 +71,8 @@
         const guidedSteps = {
           species: { key: 'mascota', ask: '¿Para qué mascota es la cita?', choices: ['Perro', 'Gato', 'Otra mascota'] },
           reason: { key: 'motivo', ask: '¿Cuál es el motivo?', choices: ['Consulta general', 'Vacunación', 'Cirugía', 'Hospitalización', 'Urgencia'] },
-          day: { key: 'día', ask: '¿Qué día prefieres?', choices: ['Hoy', 'Mañana', 'Esta semana'] },
-          time: { key: 'horario', ask: '¿En qué horario te queda mejor?', choices: ['Por la mañana', 'Por la tarde'] },
+          day: { key: 'día', ask: '¿Qué día prefiere?', choices: ['Hoy', 'Mañana', 'Esta semana'] },
+          time: { key: 'horario', ask: '¿Qué horario le queda mejor?', choices: ['Por la mañana', 'Por la tarde'] },
         };
         const guidedOrder = ['species', 'reason', 'day', 'time'];
         const guided = { step: '', data: {}, slots: [] };
@@ -82,7 +82,7 @@
           bubble.className = 'chat-message chat-message-' + message.role;
           const label = document.createElement('strong');
           label.className = 'visually-hidden';
-          label.textContent = message.role === 'user' ? 'Tú: ' : 'BALTO: ';
+          label.textContent = message.role === 'user' ? 'Usted: ' : 'BALTO: ';
           const text = document.createElement('p');
           text.textContent = message.text; // No interpretar HTML ni Markdown remoto.
           bubble.append(label, text);
@@ -258,7 +258,7 @@
           const next = guidedOrder[guidedOrder.indexOf(step) + 1];
           if (next) askStep(next); else finishGuided();
         };
-        const welcome = () => add('assistant', '¡Hola! Soy el asistente de BALTO. Pregúntame por productos, disponibilidad, servicios u horarios.');
+        const welcome = () => add('assistant', '¡Hola! Soy el asistente de BALTO. Pregúnteme por productos, disponibilidad, servicios u horarios.');
         history.forEach(render);
         updateInitialPrompts();
         if (!history.length) welcome();

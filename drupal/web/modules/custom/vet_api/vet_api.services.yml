@@ -22,6 +22,12 @@ services:
     tags:
       - { name: event_subscriber }
 
+  vet_api.service_canonical_subscriber:
+    class: Drupal\vet_api\EventSubscriber\ServiceCanonicalSubscriber
+    arguments: ['@entity_type.manager', '@path_alias.manager']
+    tags:
+      - { name: event_subscriber }
+
   vet_api.clinic_gallery:
     class: Drupal\vet_api\Service\ClinicGallery
     arguments: ['@entity_type.manager', '@file_url_generator']

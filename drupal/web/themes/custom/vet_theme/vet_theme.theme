@@ -24,6 +24,22 @@ function vet_theme_preprocess_node(array &$variables): void {
   $variables['service_includes'] = trim(strip_tags((string) ($node->get('body')->value ?? '')));
   $variables['service_to_bring'] = 'Traiga a su mascota y, si los tiene, resultados de exámenes, recetas o informes veterinarios anteriores.';
   $variables['service_duration'] = 'La duración depende de la evaluación y se confirma al coordinar la cita.';
+  $title = mb_strtolower($node->label());
+  if (str_contains($title, 'vacun')) {
+    $variables['service_includes'] = 'Revisión del esquema de vacunación de su mascota y aplicación de la vacuna que corresponda, previa evaluación veterinaria.';
+    $variables['service_to_bring'] = 'Traiga a su mascota y su carné de vacunación, si lo tiene. Comunique antecedentes o reacciones a vacunas.';
+    $variables['service_duration'] = 'La duración depende de la evaluación y de la vacuna indicada; confírmela al separar la cita.';
+  }
+  elseif (str_contains($title, 'rayos')) {
+    $variables['service_includes'] = 'Estudio de rayos X digital según la indicación del equipo veterinario.';
+    $variables['service_to_bring'] = 'Traiga a su mascota, la indicación del examen y estudios previos, si los tiene.';
+    $variables['service_duration'] = 'La duración depende de la zona que se examine y de la preparación necesaria; consúltela al coordinar.';
+  }
+  elseif (str_contains($title, 'peluquer') || str_contains($title, 'baño')) {
+    $variables['service_includes'] = 'Baño y cuidado del pelaje según el servicio acordado con BALTO.';
+    $variables['service_to_bring'] = 'Traiga a su mascota con correa o transportadora e informe si tiene sensibilidad de piel o alguna necesidad especial.';
+    $variables['service_duration'] = 'La duración varía según el tamaño, el pelaje y el servicio elegido; confírmela al reservar.';
+  }
   $variables['service_appointment_url'] = $business['appointment_url'] ?? '';
   $variables['#cache']['tags'][] = 'config:vet_api.business';
 }

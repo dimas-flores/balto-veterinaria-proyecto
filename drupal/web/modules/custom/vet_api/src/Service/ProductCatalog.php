@@ -79,13 +79,17 @@ final class ProductCatalog {
 
   /** Busca en los datos visibles del producto antes de ordenar y paginar. */
   private static function matchesSearch(array $row, string $q): bool {
-    $needle = mb_strtolower(trim($q));
-    foreach (['name', 'sku', 'category', 'description'] as $field) {
-      if (mb_stripos((string) ($row[$field] ?? ''), $needle) !== FALSE) {
-        return TRUE;
+    $words = preg_split('/\s+/u', trim($q), -1, PREG_SPLIT_NO_EMPTY);
+    if (!$words) {
+      return TRUE;
+    }
+    $text = implode(' ', array_map(static fn (string $field): string => (string) ($row[$field] ?? ''), ['name', 'sku', 'category', 'description']));
+    foreach ($words as $word) {
+      if (mb_stripos($text, $word) === FALSE) {
+        return FALSE;
       }
     }
-    return FALSE;
+    return TRUE;
   }
 
   /**

@@ -133,15 +133,20 @@ else if (context.intent === 'service_prices') {
   reply = available + 'El precio de este servicio no está publicado. Escríbanos por WhatsApp para consultar el costo.';
 }
 else if (context.intent === 'multiple_products') reply = 'Puedo buscar ambos productos. Envíeme uno por mensaje para mostrarle el precio y la disponibilidad de cada uno.';
-else if (context.intent === 'categories') reply = `Categorías de la tienda:\n${response.data.map(c => '• ' + c.name).join('\n')}\nDime el nombre de una categoría o de un producto para consultar precios y existencias.`;
+else if (context.intent === 'categories') reply = `Categorías de la tienda:\n${response.data.map(c => '• ' + c.name).join('\n')}\nDígame el nombre de una categoría o de un producto para consultar precios y existencias.`;
 else if (context.intent === 'product_clarification') reply = '¡Claro! ¿De qué producto quiere saber el precio o la disponibilidad? Dígame su nombre o código y lo busco 🐾';
 else if (context.shoppingCategory === 'alimentos' && !context.species) {
-  reply = '¿Buscas alimento para perro o para gato?';
+  reply = '¿Busca alimento para perro o para gato?';
   refineBy = 'species';
   productContext = { productSku: null };
 }
 else if (['product', 'category', 'catalog'].includes(context.intent)) {
   let products = response.data;
+  if (context.size) {
+    const [amount, unit] = context.size.split(' ');
+    const exactSize = new RegExp('(^|[^0-9])' + amount + '\\s*' + unit + '(?![a-z])', 'i');
+    products = products.filter(product => exactSize.test(product.name));
+  }
   if (context.intent === 'product' && context.q === 'collar' && !plan.alternative) products = products.filter(product => !/isabelino/i.test(product.name));
   const budget = context.shoppingBudget;
   if (budget != null && !context.shoppingCategory) {
@@ -171,7 +176,7 @@ else if (['product', 'category', 'catalog'].includes(context.intent)) {
     links.push({label: 'Ver otros productos', url: cleanUrl('/tienda')});
   }
   else {
-    reply = (products.length === 1 ? '¡Encontré esta opción! 🐾\n' : '¡Mira estas opciones! 🐾\n') + products.slice(0, limit).map(p => p.available ? `• ${p.name} cuesta ${p.price} y hay ${p.stock} ${p.stock === 1 ? 'unidad disponible' : 'unidades disponibles'}.` : `• ${p.name}: sin existencias registradas. Su precio es ${p.price}.`).join('\n');
+    reply = (products.length === 1 ? '¡Encontré esta opción! 🐾\n' : '¡Estas son algunas opciones! 🐾\n') + products.slice(0, limit).map(p => p.available ? `• ${p.name} cuesta ${p.price} y hay ${p.stock} ${p.stock === 1 ? 'unidad disponible' : 'unidades disponibles'}.` : `• ${p.name}: sin existencias registradas. Su precio es ${p.price}.`).join('\n');
     if (context.intent === 'catalog') reply = 'Estos son algunos productos de la tienda y sus precios:\n' + reply;
     if (budget != null) reply = `Opciones disponibles de hasta S/ ${budget.toFixed(2)}, de ${descending ? 'mayor a menor' : 'menor a mayor'} precio:\n` + reply;
     else if (ranked) reply = 'Opciones disponibles de ' + (descending ? 'mayor a menor' : 'menor a mayor') + ' precio:\n' + reply;
