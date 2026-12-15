@@ -1,6 +1,6 @@
 const base = $('Asistente BALTO · Preparar respuesta').first().json;
 const context = $('Recibir consulta').first().json;
-const conversational = ['identity', 'greeting', 'unknown', 'pet_care'].includes(base.body.intent);
+const conversational = ['identity', 'greeting', 'unknown', 'pet_care', 'clinical'].includes(base.body.intent);
 const result = (ok, body = base.body) => [{json: {ok, resultado: {...base, body}}}];
 const clinical = () => result(true, {
   ...base.body,
@@ -40,6 +40,10 @@ try {
   const text = texto.trim();
   if (text.length < 8 || text.length > 900 || /[<>]|https?:|www\./i.test(text)) return result(false);
   const normalized = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (base.body.intent === 'clinical') {
+    if (!text.includes('¿') || !/\b(?:veterinari\w*|evaluaci\w*|balto)\b/.test(normalized)) return result(false);
+    if (/\b(?:no es (?:grave|urgente)|puede esperar|se curara solo|dele|administre|aplique|tome|tomas?|mg|ml)\b/.test(normalized)) return result(false);
+  }
   // En cuidados se permite «dosis de vacuna»; nunca cantidades ni fármacos.
   const banned = base.body.intent === 'pet_care'
     ? /\b(?:receta|administrale|ibuprofeno|paracetamol|miligramos)\b|\d\s*(?:mg|ml)\b/

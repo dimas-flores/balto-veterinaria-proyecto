@@ -26,14 +26,14 @@ if (context.intent === 'clinical') {
     reply = `Entiendo su preocupación. Es una urgencia. Llámenos ya al ${number}. Hospitalización: ${hospitalization}. Si no puede comunicarse, acuda de inmediato al centro veterinario más cercano.`;
     links.push({ label: 'Escribir a BALTO por WhatsApp', url: 'https://wa.me/51986866036' });
   } else if (context.clinicalFollowUp) {
-    reply = 'Gracias por la información. Cuéntenos ese detalle al coordinar la evaluación con nuestro equipo veterinario.';
+    reply = 'Gracias por contarme más. ¿Qué síntomas observa y desde cuándo comenzaron? Si le cuesta respirar, no puede orinar, convulsiona o no responde, busque atención veterinaria inmediata.';
   } else if (context.medicationConcern) {
     reply = 'No administre ese medicamento sin indicación veterinaria. Puede ser peligroso para su mascota. Llame a BALTO al ' + (business?.whatsapp || '986 866036') + ' para una evaluación.';
   } else if (context.reportsCough) {
     const question = context.species ? '¿Desde cuándo tiene tos?' : '¿Es un perro o un gato?';
     reply = 'Entiendo que le preocupe la tos de su mascota. Escríbanos o llámenos para que nuestro equipo veterinario la evalúe. ' + question;
   } else {
-    reply = 'Entiendo su preocupación. Para coordinar una evaluación con nuestro equipo veterinario, llámenos al ' + (business?.whatsapp || '986 866036') + '.';
+    reply = 'Entiendo su preocupación. ¿Qué síntomas tiene su mascota, desde cuándo y respira con normalidad? Puede escribirnos o llamarnos al ' + (business?.whatsapp || '986 866036') + ' para coordinar una evaluación. Si le cuesta respirar, no puede orinar, convulsiona o no responde, busque atención veterinaria inmediata.';
   }
   const phone = business?.phone_url || (context.urgent ? 'tel:+51986866036' : '');
   if (typeof phone === 'string' && /^tel:\+?\d+$/.test(phone)) links.push({ label: 'Llamar a BALTO', url: phone });
