@@ -38,20 +38,20 @@ if (context.intent === 'clinical') {
   const phone = business?.phone_url || (context.urgent ? 'tel:+51986866036' : '');
   if (typeof phone === 'string' && /^tel:\+?\d+$/.test(phone)) links.push({ label: 'Llamar a BALTO', url: phone });
 }
-else if (context.intent === 'assistant_ai') reply = 'Soy el asistente virtual con inteligencia artificial de BALTO Veterinaria.';
+else if (context.intent === 'assistant_ai') reply = '¡Sí! Soy el asistente virtual de BALTO 😊 Puedo conversar contigo y ayudarte con productos, horarios, servicios y citas.';
 else if (context.intent === 'assistant_limits') reply = 'No reemplazo al veterinario ni hago diagnósticos. Para una evaluación con nuestro equipo, puede elegir un turno desde este chat o llamarnos.';
 else if (context.intent === 'assistant_privacy') reply = 'No necesito datos personales para ayudarle. Por favor, no los comparta en el chat.';
 else if (context.intent === 'assistant_creator') reply = 'Soy el asistente virtual desarrollado para BALTO Veterinaria en Juliaca.';
 else if (context.intent === 'identity') {
   reply = context.asksCapabilities
-    ? 'Puedo buscar productos e informarle de su precio y disponibilidad, mostrarle los servicios y horarios de BALTO o ayudarle a elegir un turno para una cita desde este chat. Por ejemplo, puede preguntar «¿Cuánto cuesta el Dog Chow?»'
-    : 'Soy el asistente virtual de BALTO Veterinaria en Juliaca. Puedo ayudarle con productos, precios, horarios o citas.';
+    ? '¡Claro! Puedo ayudarte a buscar productos y precios, revisar disponibilidad, conocer servicios y horarios o coordinar una cita. Cuéntame qué necesitas para tu mascota 🐾'
+    : '¡Hola! Soy el asistente virtual de BALTO Veterinaria en Juliaca 🐾 ¿Buscas algo para tu mascota o quieres saber sobre nuestros servicios?';
 }
-else if (context.intent === 'pet_care') reply = `Para orientarte bien sobre el cuidado de tu mascota hay que considerar su especie, edad y estado de salud. Nuestro equipo veterinario puede indicarte lo más conveniente en tu caso. ${business?.whatsapp ? 'Escríbenos al WhatsApp ' + business.whatsapp + ' o separa una cita.' : ''}`;
-else if (context.intent === 'greeting') reply = '¡Hola! Soy el asistente virtual de BALTO. Cuénteme qué necesita y con gusto le ayudaré.';
-else if (context.intent === 'acknowledgment') reply = 'De acuerdo. Si necesita algo más, aquí estamos para ayudarle.';
-else if (context.intent === 'off_topic') reply = 'Puedo ayudarle con productos, servicios, citas y cuidados cotidianos de mascotas. ¿Desea consultar algo sobre BALTO?';
-else if (context.intent === 'unknown') reply = 'No pude interpretar su consulta en este momento. ¿Puede decirme en una frase qué le gustaría saber?';
+else if (context.intent === 'pet_care') reply = `¡Con gusto te ayudo con tu mascota! Para darte una orientación útil, cuéntame si es perro o gato, qué edad tiene y qué aspecto de su cuidado te preocupa. Si necesitas una indicación para su caso, el equipo veterinario puede evaluarla${business?.whatsapp ? ' por WhatsApp al ' + business.whatsapp : ''}.`;
+else if (context.intent === 'greeting') reply = '¡Hola! 🐾 Soy el asistente de BALTO. ¿En qué te ayudo hoy con tu mascota? Puedes preguntarme por productos, servicios, horarios o citas.';
+else if (context.intent === 'acknowledgment') reply = '¡Perfecto! Si te surge otra pregunta sobre tu mascota o BALTO, aquí estoy 🐾';
+else if (context.intent === 'off_topic') reply = '¡Me encanta conversar contigo! Aquí puedo ayudarte con tu mascota y con la tienda BALTO. ¿Qué te gustaría saber?';
+else if (context.intent === 'unknown') reply = 'Quiero ayudarte bien 😊 ¿Me cuentas un poquito más? Puedes preguntarme por un producto, el cuidado de tu mascota, nuestros servicios o una cita.';
 else if (!business || !response.data) {
   status = 503;
   reply = 'No puedo consultar los datos de BALTO en este momento. Inténtalo de nuevo en unos minutos.';
@@ -117,7 +117,12 @@ else if (context.intent === 'services' && context.mentionsVaccination) {
     : 'No puedo confirmar ese servicio con la información publicada. Escríbanos por WhatsApp para verificarlo.';
 }
 else if (context.intent === 'services') reply = `Nuestros servicios:\n${response.data.map(s => '• ' + s.title + ': ' + s.description).join('\n')}\n${business.service_pricing_note || ''}\n${contact}`;
-else if (context.intent === 'payments') reply = `Medios de pago en el local: ${business.payment_methods || 'Consulta los medios disponibles por WhatsApp'}.${business.yape_number ? '\nYape del establecimiento: ' + business.yape_number + '.' : ''}\nEl WhatsApp de atención es ${business.whatsapp}.\nEn la web puedes solicitar retiro con pago al recoger o Yape coordinado. Confirma disponibilidad y total con BALTO antes de pagar. La opción Pago simulado es solo académica y no genera cobros.`;
+else if (context.intent === 'payments') {
+  const methods = business.payment_methods || 'Consulta los medios disponibles por WhatsApp';
+  reply = /\byape\b/.test(context.text)
+    ? `¡Sí! Aceptamos Yape en el local${business.yape_number ? ' al ' + business.yape_number : ''}. Si compras en la web, coordina primero el total con BALTO antes de pagar.`
+    : `¡Claro! En el local puedes pagar con ${methods}. En la web puedes elegir retiro y coordinar el pago al recoger o por Yape. Confirma el total con BALTO antes de pagar.`;
+}
 else if (context.intent === 'service_prices') {
   const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const service = response.data.find(item => {
@@ -129,7 +134,7 @@ else if (context.intent === 'service_prices') {
 }
 else if (context.intent === 'multiple_products') reply = 'Puedo buscar ambos productos. Envíeme uno por mensaje para mostrarle el precio y la disponibilidad de cada uno.';
 else if (context.intent === 'categories') reply = `Categorías de la tienda:\n${response.data.map(c => '• ' + c.name).join('\n')}\nDime el nombre de una categoría o de un producto para consultar precios y existencias.`;
-else if (context.intent === 'product_clarification') reply = '¿De qué producto quieres saber el precio o la disponibilidad? Escríbeme su nombre o código.';
+else if (context.intent === 'product_clarification') reply = '¡Claro! ¿De qué producto quieres saber el precio o la disponibilidad? Dime su nombre o código y lo busco 🐾';
 else if (context.shoppingCategory === 'alimentos' && !context.species) {
   reply = '¿Buscas alimento para perro o para gato?';
   refineBy = 'species';
@@ -166,7 +171,7 @@ else if (['product', 'category', 'catalog'].includes(context.intent)) {
     links.push({label: 'Ver otros productos', url: cleanUrl('/tienda')});
   }
   else {
-    reply = products.slice(0, limit).map(p => p.available ? `• ${p.name} cuesta ${p.price} y hay ${p.stock} ${p.stock === 1 ? 'unidad disponible' : 'unidades disponibles'}.` : `• ${p.name}: sin existencias registradas. Su precio es ${p.price}.`).join('\n');
+    reply = (products.length === 1 ? '¡Encontré esta opción! 🐾\n' : '¡Mira estas opciones! 🐾\n') + products.slice(0, limit).map(p => p.available ? `• ${p.name} cuesta ${p.price} y hay ${p.stock} ${p.stock === 1 ? 'unidad disponible' : 'unidades disponibles'}.` : `• ${p.name}: sin existencias registradas. Su precio es ${p.price}.`).join('\n');
     if (context.intent === 'catalog') reply = 'Estos son algunos productos de la tienda y sus precios:\n' + reply;
     if (budget != null) reply = `Opciones disponibles de hasta S/ ${budget.toFixed(2)}, de ${descending ? 'mayor a menor' : 'menor a mayor'} precio:\n` + reply;
     else if (ranked) reply = 'Opciones disponibles de ' + (descending ? 'mayor a menor' : 'menor a mayor') + ' precio:\n' + reply;
