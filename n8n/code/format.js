@@ -92,6 +92,10 @@ else if (context.intent === 'promotions') {
   reply = 'No tengo promociones registradas para confirmar. Puede revisar los precios en la tienda o consultar las ofertas vigentes por WhatsApp.';
   links = [{ label: 'Ver tienda', url: cleanUrl('/tienda') }];
 }
+else if (context.intent === 'schedule' && /\bdomingos?\b/.test(context.text || '') &&
+  /lunes\s+a\s+s[aá]bado/i.test(business?.consultation_schedule || '')) {
+  reply = `El consultorio y la tienda no atienden los domingos; su horario es ${business.consultation_schedule.replace(/[.!?]\s*$/, '')}. ${business.hospitalization ? `La hospitalización funciona ${business.hospitalization}, pero confirme por WhatsApp antes de venir si necesita atención ese día.` : 'Si necesita atención ese día, consulte por WhatsApp antes de venir.'}`;
+}
 else if (context.intent === 'schedule' && (() => {
   // Responde solo lo que se preguntó: número, dirección u horario. Si no se distingue, se da todo.
   const asked = context.text || '';
