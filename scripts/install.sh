@@ -43,6 +43,7 @@ drush php:script /opt/balto/scripts/update-map-location.php
 drush php:script /opt/balto/scripts/update-owner-business.php
 drush php:script /opt/balto/scripts/update-service-icons.php
 drush php:script /opt/balto/scripts/update-social-services.php
+drush php:script /opt/balto/scripts/update-service-pages.php
 drush php:script /opt/balto/scripts/update-manual-payments.php
 drush php:script /opt/balto/scripts/update-product-photos.php
 drush php:script /opt/balto/scripts/update-product-descriptions.php

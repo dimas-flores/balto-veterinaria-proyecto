@@ -1,0 +1,20 @@
+<article{{ attributes.addClass('service-detail') }}>
+  <p class="eyebrow">Servicios veterinarios</p>
+  <div class="service-detail-grid">
+    <section>
+      <h2>Qué incluye</h2>
+      <p>{{ service_includes }}</p>
+    </section>
+    <section>
+      <h2>Qué debe traer</h2>
+      <p>{{ service_to_bring }}</p>
+    </section>
+    <section>
+      <h2>Cuánto dura</h2>
+      <p>{{ service_duration }}</p>
+    </section>
+  </div>
+  {% if service_appointment_url %}
+    <a class="button service-appointment" href="{{ service_appointment_url }}" target="_blank" rel="noopener noreferrer">Separar cita por WhatsApp</a>
+  {% endif %}
+</article>

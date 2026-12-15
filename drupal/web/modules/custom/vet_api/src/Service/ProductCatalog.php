@@ -43,11 +43,6 @@ final class ProductCatalog {
     $storage = $this->entityTypeManager->getStorage('commerce_product');
     $query = $storage->getQuery()->condition('type', 'vet_product')->condition('status', 1)
       ->condition('variations.entity.status', 1)->accessCheck(TRUE)->sort('product_id');
-    if ($q !== '') {
-      $group = $query->orConditionGroup()->condition('title', $q, 'CONTAINS')
-        ->condition('variations.entity.sku', $q, 'CONTAINS');
-      $query->condition($group);
-    }
     if ($category !== '') {
       $query->condition('field_category.target_id', $category);
     }
@@ -61,6 +56,9 @@ final class ProductCatalog {
     foreach ($storage->loadMultiple($query->execute()) as $product) {
       if ($product->access('view') && $product->getDefaultVariation()?->isPublished()) {
         $row = $this->present($product);
+        if ($q !== '' && !self::matchesSearch($row, $q)) {
+          continue;
+        }
         $tags = array_merge($tags, $product->getCacheTags(), $product->getDefaultVariation()->getCacheTags());
         if (!$onlyAvailable || $row['available']) {
           $rows[] = $row;
@@ -77,6 +75,17 @@ final class ProductCatalog {
     $page = $this->pagerManager->createPager($total, self::PAGE_SIZE)->getCurrentPage();
     $rows = array_slice($rows, $page * self::PAGE_SIZE, self::PAGE_SIZE);
     return ['products' => $rows, 'total' => $total, 'cache_tags' => array_unique($tags)];
+  }
+
+  /** Busca en los datos visibles del producto antes de ordenar y paginar. */
+  private static function matchesSearch(array $row, string $q): bool {
+    $needle = mb_strtolower(trim($q));
+    foreach (['name', 'sku', 'category', 'description'] as $field) {
+      if (mb_stripos((string) ($row[$field] ?? ''), $needle) !== FALSE) {
+        return TRUE;
+      }
+    }
+    return FALSE;
   }
 
   /**

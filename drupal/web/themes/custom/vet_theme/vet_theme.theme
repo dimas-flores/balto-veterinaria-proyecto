@@ -14,6 +14,20 @@ function vet_theme_preprocess(array &$variables, string $hook): void {
   }
 }
 
+/** Información práctica para las páginas individuales de servicios. */
+function vet_theme_preprocess_node(array &$variables): void {
+  $node = $variables['node'] ?? NULL;
+  if (!$node || $node->bundle() !== 'servicio') {
+    return;
+  }
+  $business = \Drupal::service('vet_api.business')->getBusiness();
+  $variables['service_includes'] = trim(strip_tags((string) ($node->get('body')->value ?? '')));
+  $variables['service_to_bring'] = 'Traiga a su mascota y, si los tiene, resultados de exámenes, recetas o informes veterinarios anteriores.';
+  $variables['service_duration'] = 'La duración depende de la evaluación y se confirma al coordinar la cita.';
+  $variables['service_appointment_url'] = $business['appointment_url'] ?? '';
+  $variables['#cache']['tags'][] = 'config:vet_api.business';
+}
+
 /** Implements hook_preprocess_page(). */
 function vet_theme_preprocess_page(array &$variables): void {
   $book_url = (string) \Drupal::config('vet_api.business')->get('complaints_book_url');
