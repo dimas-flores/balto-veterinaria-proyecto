@@ -8,6 +8,8 @@
         const summary = panel.querySelector('summary');
         const update = () => { panel.open = desktop.matches; };
         update();
+        // La transición de apertura se activa después del primer pintado, para no animar el estado inicial.
+        requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('is-ready')));
         desktop.addEventListener('change', update);
         summary.addEventListener('click', (event) => {
           if (desktop.matches) event.preventDefault();

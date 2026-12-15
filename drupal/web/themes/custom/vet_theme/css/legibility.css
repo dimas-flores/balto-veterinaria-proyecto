@@ -47,7 +47,7 @@
   .retail-pet-photo{grid-column:3;grid-row:1/3;width:calc(100% + 24px);height:calc(100% + 48px);margin:-24px -24px -24px 0}
   .retail-pets>a>span{grid-row:1;align-self:end}.retail-pets>a>small{grid-row:2;align-self:start}.retail-pets>a>.icon{grid-row:1/3;grid-column:2}
 }
-.retail-pets>a:hover .retail-pet-photo{transform:scale(1.03)}.retail-pet-photo{transition:transform .3s ease}
+.retail-pets>a:hover .retail-pet-photo{transform:scale(1.03)}.retail-pet-photo{transition:transform .3s cubic-bezier(.23,1,.32,1)}
 @media(prefers-reduced-motion:reduce){.retail-pet-photo{transition:none}.retail-pets>a:hover .retail-pet-photo{transform:none}}
 
 /* Fotos de producto de borde a borde (el marco y la mezcla eran para ilustraciones). */
@@ -112,3 +112,104 @@
 .balto-checkout-register .form-item { margin-block: 14px; }
 .balto-checkout-register input:not([type="submit"]) { width: 100%; max-width: 100%; }
 .balto-checkout-register .description { max-width: 52ch; }
+
+/* Móvil: el botón flotante del chat no debe tapar el teléfono de la insignia de hospitalización. */
+@media (max-width: 640px) {
+  .balto-hero .care-badge { padding-right: 76px; }
+}
+
+/* Móvil: la fila de categorías se desliza; el degradado a la derecha avisa que hay más opciones. */
+@media (max-width: 760px) {
+  .catalog-categories {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+    padding-right: 36px;
+  }
+}
+
+/* Móvil: catálogo más compacto y legible (filtros, aviso de demostración y nombres de producto). */
+@media (max-width: 600px) {
+  .catalog-pet-shortcuts { gap: 8px; margin-top: 12px; }
+  .catalog-categories { margin-bottom: 6px; }
+  .catalog-demo-notice { padding: 10px 12px; margin-bottom: 16px; gap: 8px; }
+  .catalog-demo-notice p { font-size: 13px; line-height: 1.45; }
+  .catalog-results .product-card h3 { font-size: 15px; line-height: 1.3; text-wrap: balance; }
+  .catalog-results .product-card-body { padding-bottom: 12px; }
+}
+
+/* Tarjetas de producto: esquinas más suaves y precio más destacado (el hover lo define catalog-trial.css). */
+.catalog-results .product-card { border-radius: 16px; }
+.catalog-results .product-price-row > strong { font-size: 24px; font-weight: 800; }
+
+/* Estado de stock con color: disponible (verde), pocas unidades (amarillo), agotado (rojo). */
+.catalog-results .stock-label { font-weight: 700; }
+.catalog-results .stock-label:not(.stock-label-empty):not(.stock-label-low) { background: #e3f0e4; color: #1f4d2b; }
+.catalog-results .stock-label.stock-label-low { background: #fbeebd; color: #6b4e00; }
+.catalog-results .stock-label.stock-label-empty { background: #f6dad5; color: #7d241a; border-radius: 999px; padding: 3px 8px; }
+
+/* Escritorio: cabecera de la tienda en dos columnas (título a la izquierda, buscador a la derecha)
+   para que los productos aparezcan antes, sin bajar el scroll. */
+@media (min-width: 901px) {
+  .catalog-trial .catalog-intro-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 48px;
+    align-items: center;
+    padding: 18px 36px;
+  }
+  .catalog-trial .catalog-breadcrumb { grid-column: 1; grid-row: 1; margin-bottom: 4px; }
+  .catalog-trial h1 { grid-column: 1; grid-row: 2; margin: 0 0 4px; font-size: 38px; }
+  .catalog-trial .catalog-intro-copy > p { grid-column: 1; grid-row: 3; margin: 0; max-width: 46ch; font-size: 15px; }
+  .catalog-trial .catalog-hero-search { grid-column: 2; grid-row: 1 / span 2; align-self: end; max-width: none; margin: 0; }
+  .catalog-trial .catalog-pet-shortcuts { grid-column: 2; grid-row: 3; margin-top: 10px; }
+  .catalog-trial, .balto-catalog-hero.catalog-trial { margin: 16px 0 18px; grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .catalog-trial .catalog-intro-copy { width: 100%; }
+  .catalog-categories { margin-bottom: 10px; }
+  .catalog-demo-notice { margin-bottom: 18px; }
+}
+
+/* <main> solo recibe foco como destino del enlace "saltar al contenido": sin aro verde alrededor de toda la página. */
+main#main-content:focus, main#main-content:focus-visible { outline: none; }
+
+/* Servicios: descripción más oscura y un poco más grande para leerse mejor (la tarjeta destacada ya es clara sobre verde). */
+.services-section .service-card:not(.service-card-featured) p { color: #2c4f35; font-size: 15px; line-height: 1.55; }
+
+/* Página de producto: el botón de compra es lo primero que se ve. */
+.product-cart-form .form-submit,
+.product-cart-form button[type="submit"],
+.product-cart-form input[type="submit"] {
+  min-height: 54px;
+  padding-inline: 40px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.product-detail .product-detail-demo { font-size: 14px; }
+
+/* Espaciado de letras del título de la tienda dentro del mínimo recomendado (no más cerrado que -0.04em). */
+.catalog-trial h1 { letter-spacing: -0.03em; }
+
+/* Salida del chat: el panel se desvanece al cerrarse (más corto que la entrada). Solo en navegadores
+   que pueden animar display; en el resto se cierra al instante como antes. */
+@supports (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    .balto-chat .chat-panel {
+      transition: opacity 140ms cubic-bezier(.23, 1, .32, 1), transform 140ms cubic-bezier(.23, 1, .32, 1), display 140ms allow-discrete;
+    }
+    .balto-chat .chat-panel[hidden] { opacity: 0; transform: translateY(6px); }
+  }
+}
+
+/* Filtros del catálogo (móvil): el panel se abre y cierra con una transición corta.
+   Se activa solo después de cargar (clase is-ready) para que no se vea cerrarse al abrir la página. */
+@supports selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .catalog-filter-disclosure.is-ready { interpolate-size: allow-keywords; }
+    .catalog-filter-disclosure.is-ready::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition: block-size 200ms cubic-bezier(.23, 1, .32, 1), content-visibility 200ms allow-discrete;
+    }
+    .catalog-filter-disclosure.is-ready[open]::details-content { block-size: auto; }
+  }
+}

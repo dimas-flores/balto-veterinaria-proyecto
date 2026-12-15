@@ -25,7 +25,7 @@
   </div>
 </section>
 <nav class="catalog-categories" aria-label="Explorar categorías"><a href="{{ path('vet_api.catalog', {}, {query: search_query|merge(filters.species ? {species: filters.species} : {})}) }}"{% if not filters.category %} aria-current="page"{% endif %}>{{ vet_english ? "All products" : "Todo el catálogo" }}</a>{% for id, label in categories %}<a href="{{ path('vet_api.catalog', {}, {query: search_query|merge(filters.species ? {species: filters.species} : {})|merge({category: id})}) }}"{% if filters.category == id %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
-{% if business.catalog_is_example %}<div class="catalog-demo-notice"><span class="demo-indicator"></span><p><strong>{{ vet_english ? "Demo catalog." : "Catálogo de demostración." }}</strong> Productos, precios y existencias de ejemplo. Las fotos son referenciales y no muestran el producto exacto.</p></div>{% endif %}
+{% if business.catalog_is_example %}<div class="catalog-demo-notice"><span class="demo-indicator"></span><p><strong>{{ vet_english ? "Demo catalog." : "Catálogo de demostración." }}</strong> Productos, precios, existencias y fotos de ejemplo.</p></div>{% endif %}
 <div class="catalog-layout">
   <aside class="catalog-sidebar" aria-label="Filtros del catálogo">
     {# Categoría y mascota se eligen con las pastillas de arriba; aquí solo se ordena y se acota. #}

@@ -472,10 +472,7 @@ a.map-caption:focus-visible {
     .services-section .service-card,
     .clinic-work-card,
     .retail-pets > a,
-    .about-grid > *,
-    .story-card,
-    .location-grid > *,
-    .contact-inner > * {
+    .story-card {
       animation: balto-rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 40%;
@@ -582,7 +579,6 @@ a.map-caption:focus-visible {
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Dos tandas de saltitos al cargar y luego se queda quieta. */
-  .chat-launcher .icon-chat { animation: balto-chat-dance 6s 2s ease-in-out 2; }
   .chat-launcher[aria-expanded="true"] .icon-chat { animation: none; }
 }
 
