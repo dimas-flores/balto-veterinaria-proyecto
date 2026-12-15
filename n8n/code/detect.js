@@ -111,6 +111,7 @@ const hasBudgetContext = ['perro', 'gato'].includes(previousSpecies) && typeof p
   Number.isFinite(previousBudget) && previousBudget > 0 && previousBudget < 10000;
 const knownSearch = knownCategory || hasBudgetContext;
 const speciesFollowUp = !!explicitSpecies && /^(?:[¿¡]\s*)?(?:y\s+)?(?:es\s+|para\s+(?:mi\s+|un[ao]?\s+)?)?(?:perr[oa]s?|gat[oa]s?)[?!.,\s]*$/.test(text);
+const ageSpeciesFollowUp = !!ageMatch && !!explicitSpecies && /^(?:[¿¡]\s*)?(?:y\s+)?(?:es\s+|para\s+(?:mi\s+|un[ao]?\s+)?)?(?:perr[oa]s?|gat[oa]s?)\s+(?:cachorr[oa]s?|gatit[oa]s?|adult[oa]s?)[?!.,\s]*$/.test(text);
 const ordering = /\b(?:mas baratos?|mas baratas?|menor precio)\b/.test(text) ? 'price'
   : /\b(?:mas caros?|mas caras?|mayor precio)\b/.test(text) ? 'price_desc' : '';
 const countMatch = text.match(/\b([1-5]|uno|una|dos|tres|cuatro|cinco)\s+(?:(?:opciones|productos|alimentos|accesorios|juguetes)\b|(?:mas|mejores)\b)/);
@@ -131,7 +132,7 @@ if (budget !== null && explicitSpecies && ['unknown', 'product', 'shopping_advic
     /\b(?:hay (?:algo|opciones|productos)|(?:algo|opciones|productos) para|que tienen)\b/.test(text) && !productMention.test(text)) intent = 'category';
 const budgetFollowUp = budget !== null && knownSearch &&
   /^[¿¡\s]*(?:y\s+)?(?:si\s+)?(?:tengo|cuento con|mi presupuesto es|hasta|maximo|menos de|s\/|\d)/.test(text);
-const categoryFollowUp = ageFollowUp || speciesFollowUp || !!catalogView || !!size || budgetFollowUp;
+const categoryFollowUp = ageFollowUp || speciesFollowUp || ageSpeciesFollowUp || !!catalogView || !!size || budgetFollowUp;
 if (categoryFollowUp && knownSearch && !(size && rememberedSku && intent === 'product') && (['unknown', 'product', 'category'].includes(intent) || catalogView)) intent = 'category';
 if (explicitCategory && ['unknown', 'product', 'shopping_advice', 'pet_care'].includes(intent) &&
     (/\b(?:busco|quiero|tienen|muestrame|recomiendame)\b/.test(text) && /\b(?:economicas?|economicos?|baratas?|baratos?)\b/.test(text) || budget !== null) &&
