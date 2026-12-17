@@ -122,3 +122,16 @@ vet_api.appointment_agenda:
     _permission: 'administer site configuration'
   options:
     _admin_route: TRUE
+
+vet_api.receipt_pdf:
+  path: '/pedido/{commerce_order}/comprobante.pdf'
+  defaults:
+    _controller: '\Drupal\vet_api\Controller\ReceiptController::download'
+  requirements:
+    _custom_access: '\Drupal\vet_api\Controller\ReceiptController::access'
+    commerce_order: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      commerce_order:
+        type: 'entity:commerce_order'

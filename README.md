@@ -203,7 +203,7 @@ El checkout ofrece **Pagar al recoger**, **Yape coordinado por WhatsApp** y
 credenciales y cuentas peruanas de prueba. El entorno local puede usar la
 pasarela manual **Pago simulado** configurada en Drupal. Los dos primeros crean un
 pago manual pendiente: la web no transfiere dinero ni confirma capturas.
-Al terminar la compra se muestra un **comprobante de demostración** imprimible (Ctrl+P), que no es una boleta ni factura ante SUNAT. Existe además una integración de cobros reales de Mercado Pago, deshabilitada y sin probar de punta a punta ([notas](docs/mercado-pago-produccion.md)).
+Al terminar la compra se muestra un **comprobante de demostración** con botón **Descargar PDF**, que no es una boleta ni factura ante SUNAT. Existe además una integración de cobros reales de Mercado Pago, deshabilitada y sin probar de punta a punta ([notas](docs/mercado-pago-produccion.md)).
 
 El pedido queda pendiente de revisión del establecimiento y muestra un botón de
 WhatsApp con su número, productos y total. El mensaje se abre para que el

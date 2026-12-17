@@ -6,11 +6,12 @@
   "repositories": [{"type": "composer", "url": "https://packages.drupal.org/8"}],
   "require": {
     "composer/installers": "^2.3",
+    "dompdf/dompdf": "^3.1",
+    "drupal/commerce": "^3.3",
+    "drupal/commerce_stock": "^3.0",
     "drupal/core-composer-scaffold": "11.4.12",
     "drupal/core-project-message": "11.4.12",
     "drupal/core-recommended": "11.4.12",
-    "drupal/commerce": "^3.3",
-    "drupal/commerce_stock": "^3.0",
     "drush/drush": "^13.0"
   },
   "conflict": {"drupal/drupal": "*"},

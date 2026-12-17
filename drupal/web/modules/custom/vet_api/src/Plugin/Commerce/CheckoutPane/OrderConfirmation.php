@@ -78,7 +78,7 @@ final class OrderConfirmation extends CheckoutPaneBase {
       'items' => ['#type' => 'table', '#header' => [$this->t('Producto'), $this->t('Cantidad'), $this->t('Importe')], '#rows' => $receipt_rows],
       'total' => ['#type' => 'item', '#title' => $this->t('Total del pedido'), 'value' => ['#plain_text' => $formatted_total]],
       'payment' => ['#type' => 'item', '#title' => $this->t('Estado'), 'value' => ['#plain_text' => $cancelled ? 'Cancelado' : ($simulated ? 'Demostración: pago ficticio' : ($this->order->isPaid() ? ($gateway_id === 'mercado_pago_test' ? 'Pago de prueba registrado' : 'Pago registrado') : 'Pendiente de pago'))]],
-      'print_help' => ['#markup' => '<p>Para imprimir o guardar como PDF: abre este comprobante y pulsa Ctrl+P (⌘P en Mac).</p>'],
+      'pdf' => ['#type' => 'link', '#title' => $this->t('Descargar PDF'), '#url' => Url::fromRoute('vet_api.receipt_pdf', ['commerce_order' => $this->order->id()]), '#attributes' => ['class' => ['button']]],
     ];
     if ($gateway_id === 'yape_coordinado' && !$this->order->isPaid() && preg_match('/^9\d{8}$/', $phone)) {
         $receipt_message = $this->t('Hola, BALTO. Adjunto el comprobante de Yape del pedido @number por @total. Por favor, confirmen la recepción.', ['@number' => $number, '@total' => $formatted_total]);
