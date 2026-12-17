@@ -1,0 +1,17 @@
+/* Así trabajamos: fotos grandes de la clínica con la explicación siempre visible. */
+.clinic-work .clinic-work-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.clinic-work .clinic-work-grid > figure.clinic-work-card { display: flex; flex-direction: column; overflow: hidden; margin: 0; padding: 0; grid-column: auto; background: #fff; border-radius: var(--radius); }
+.clinic-work .clinic-work-grid > figure.clinic-work-card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0; }
+.clinic-work .clinic-work-grid > figure.clinic-work-card figcaption { position: static; margin: 0; padding: 14px 16px 18px; text-align: left; background: none; }
+.clinic-work .clinic-work-grid > figure.clinic-work-card figcaption strong { display: block; color: var(--green); }
+.clinic-work .clinic-work-grid > figure.clinic-work-card figcaption span { display: block; margin-top: 4px; color: var(--green); }
+.clinic-work .clinic-work-grid > figure.clinic-work-card:nth-child(1) img { object-position: 20% 50%; }
+.clinic-work .clinic-work-grid > figure.clinic-work-card:nth-child(2) img { object-position: 70% 50%; }
+.clinic-work .clinic-work-grid > figure.clinic-work-card:nth-child(3) img { object-position: 25% 50%; }
+.clinic-work .clinic-work-grid > figure.clinic-work-card:nth-child(5) img { object-position: 15% 50%; }
+/* Escritorio: dos grandes arriba y tres abajo. */
+@media (min-width: 700px) {
+  .clinic-work .clinic-work-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .clinic-work .clinic-work-grid > figure.clinic-work-card { grid-column: span 2; }
+  .clinic-work .clinic-work-grid > figure.clinic-work-card:nth-child(-n+2) { grid-column: span 3; }
+}

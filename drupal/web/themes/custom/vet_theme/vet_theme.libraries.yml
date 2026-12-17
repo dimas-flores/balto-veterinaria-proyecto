@@ -1,5 +1,5 @@
 global:
-  version: 2026.11.25.50.chat
+  version: 2026.12.17.footer2
   css:
     theme:
       css/fonts.css: {}
@@ -8,6 +8,11 @@ global:
       css/catalog-trial.css: {}
       css/legibility.css: {}
       css/home-ux.css: {}
+      css/detalles.css: {}
+      css/mascotas.css: {}
+      css/servicios.css: {}
+      css/trabajo.css: {}
+      css/asistente.css: {}
   js:
     js/site.js: {}
     js/catalog.js: {}

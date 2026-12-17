@@ -8,7 +8,7 @@
 /** Implements hook_theme(). */
 function vet_api_theme(): array {
   return [
-    'vet_home' => ['variables' => ['business' => [], 'services' => [], 'clinic_gallery' => []]],
+    'vet_home' => ['variables' => ['business' => [], 'services' => [], 'clinic_gallery' => [], 'featured' => []]],
     'vet_catalog' => ['variables' => ['business' => [], 'products' => [], 'total' => 0, 'categories' => [], 'species_options' => [], 'sort_options' => [], 'filters' => [], 'pager' => []]],
   ];
 }

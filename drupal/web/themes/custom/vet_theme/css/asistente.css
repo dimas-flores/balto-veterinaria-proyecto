@@ -1,0 +1,16 @@
+/* Botón del asistente: carita de perrito y saludo breve. */
+.balto-chat .chat-launcher { width: 64px; height: 64px; padding: 0 !important; justify-content: center; background: #fff; border: 3px solid var(--green); border-radius: 50%; }
+.balto-chat .chat-launcher > span:first-child { display: block; width: 100%; height: 100%; font-size: 0; }
+.balto-chat .chat-mascot { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.balto-chat:has(.chat-panel[hidden])::before {
+  content: "¿Te ayudo?"; position: absolute; right: 74px; bottom: 14px; white-space: nowrap; pointer-events: none;
+  padding: 8px 13px; border-radius: 16px 16px 4px 16px; background: var(--green); color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 6px 18px rgba(31, 77, 43, .25);
+}
+html[lang="en"] .balto-chat:has(.chat-panel[hidden])::before { content: "Need help?"; }
+@media (prefers-reduced-motion: no-preference) {
+  .balto-chat:has(.chat-panel[hidden])::before { animation: balto-saludo 9s ease 1.5s both; }
+  .balto-chat .chat-mascot { animation: balto-salto 7s ease-in-out 1.5s infinite; }
+}
+/* El globo aparece, se lee y se va para no tapar contenido. */
+@keyframes balto-saludo { 0% { opacity: 0; transform: translateX(8px); } 6%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes balto-salto { 0%, 88%, 100% { translate: 0 0; rotate: 0deg; } 91% { translate: 0 -5px; rotate: -6deg; } 94% { translate: 0 0; rotate: 5deg; } 97% { translate: 0 -2px; rotate: 0deg; } }

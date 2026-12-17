@@ -77,6 +77,33 @@ final class ProductCatalog {
     return ['products' => $rows, 'total' => $total, 'cache_tags' => array_unique($tags)];
   }
 
+  /**
+   * Destacados de la portada: los SKU preferidos que sigan publicados y con
+   * existencias; si faltan, se completa con otros disponibles.
+   */
+  public function featured(array $skus, int $limit = 4): array {
+    $storage = $this->entityTypeManager->getStorage('commerce_product');
+    $query = $storage->getQuery()->condition('type', 'vet_product')->condition('status', 1)
+      ->condition('variations.entity.status', 1)->accessCheck(TRUE)->sort('product_id');
+    $rows = [];
+    $tags = ['commerce_product_list', 'commerce_product_variation_list'];
+    foreach ($storage->loadMultiple($query->execute()) as $product) {
+      $variation = $product->getDefaultVariation();
+      if (!$product->access('view') || !$variation?->isPublished()) {
+        continue;
+      }
+      $row = $this->present($product);
+      if (!$row['available']) {
+        continue;
+      }
+      $position = array_search($variation->getSku(), $skus, TRUE);
+      $rows[$position === FALSE ? count($skus) + count($rows) : $position] = $row;
+      $tags = array_merge($tags, $product->getCacheTags(), $variation->getCacheTags());
+    }
+    ksort($rows);
+    return ['products' => array_slice(array_values($rows), 0, $limit), 'cache_tags' => array_unique($tags)];
+  }
+
   /** Busca en los datos visibles del producto antes de ordenar y paginar. */
   private static function matchesSearch(array $row, string $q): bool {
     $words = preg_split('/\s+/u', trim($q), -1, PREG_SPLIT_NO_EMPTY);

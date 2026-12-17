@@ -1,0 +1,10 @@
+/* Respuesta al pulsar y acercamiento suave de fotos; nada se mueve solo. */
+@media (prefers-reduced-motion: no-preference) {
+  .button { transition: scale .16s ease-out; }
+  .button:active { scale: .97; }
+  .hero-image, .story-photo, .clinic-work-card { overflow: hidden; }
+  .hero-image img, .story-photo img, .clinic-work-card img { transition: scale .25s ease-out; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-image:hover img, .story-photo:hover img, .clinic-work-card:hover img { scale: 1.04; }
+}

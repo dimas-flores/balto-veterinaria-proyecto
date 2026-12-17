@@ -36,12 +36,13 @@
     {{ page.content }}
   </main>
   <footer class="site-footer">
-    <div class="container footer-top">
+    <div class="container footer-main">
+    <div class="footer-top">
       <div><h2>Hablemos</h2><a href="{{ business.appointment_url }}" target="_blank" rel="noopener noreferrer">WhatsApp y llamadas: {{ business.whatsapp }}</a>{% if business.yape_number %}{% set yape = business.yape_number|replace({' ': ''}) %}<p>Yape: {{ yape|slice(0, 3) }} {{ yape|slice(3, 3) }} {{ yape|slice(6) }}</p>{% endif %}{% if business.email %}<a href="mailto:{{ business.email }}">{{ business.email }}</a>{% endif %}</div>
       {% if not is_home %}<div><h2>Visítanos</h2>{% for address in business.addresses %}<p>{{ address }}</p>{% endfor %}</div>{% endif %}
       <div><h2>Sigamos cerca</h2>{% if business.facebook_url %}<a href="{{ business.facebook_url }}" target="_blank" rel="noopener noreferrer">{{ business.facebook_name }} en Facebook</a>{% else %}<p>Encuéntranos en Facebook como<br /><strong>{{ business.facebook_name }}</strong>.</p>{% endif %}{% if business.instagram_url %}<a href="{{ business.instagram_url }}" target="_blank" rel="noopener noreferrer">Instagram: @{{ business.instagram_user }}</a>{% endif %}{% if business.tiktok_name %}<p>TikTok: <strong>{{ business.tiktok_name }}</strong></p>{% endif %}</div>
     </div>
-    <div class="container payment-strip" role="region" aria-label="Medios de pago aceptados">
+    <div class="payment-strip" role="region" aria-label="Medios de pago aceptados">
       <h2>Medios de pago</h2>
       <ul class="payment-strip-list">
         {# Solo lo que el cliente puede usar hoy; PagoEfectivo aparece solo cuando Culqi esté activo. #}
@@ -56,6 +57,7 @@
           </li>
         {% endfor %}
       </ul>
+    </div>
     </div>
     <div class="container footer-bottom"><span>© {{ vet_year }} {{ business.name }}.</span><nav class="footer-legal" aria-label="Información legal">
       <a href="{{ path('vet_api.privacy') }}">Privacidad</a>

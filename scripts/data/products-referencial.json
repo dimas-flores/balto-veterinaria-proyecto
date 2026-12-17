@@ -1,0 +1,732 @@
+[
+ {
+  "sku": "canbo-adulto-15kg",
+  "name": "Canbo Cordero Adulto Razas Medianas y Grandes 15 kg",
+  "category": "Alimentos",
+  "price": "219.90",
+  "stock": 17,
+  "image": "canbo-adulto-15kg.jpg",
+  "description": "Alimento seco para perro adulto de raza mediana y grande, sabor cordero.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "canbo-gatitos-3kg",
+  "name": "Canbo Desarrollo Inicial Pollo 3 kg",
+  "category": "Alimentos",
+  "price": "93.90",
+  "stock": 8,
+  "image": "canbo-gatitos-3kg.jpg",
+  "description": "Alimento seco para gatito, sabor pollo.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "canbo-pouch-adulto-cordero",
+  "name": "Canbo Pouch Adulto Cordero 100 g",
+  "category": "Alimentos",
+  "price": "6.50",
+  "stock": 5,
+  "image": "canbo-pouch-adulto-cordero.jpg",
+  "description": "Alimento húmedo en trocitos para perro adulto, sabor cordero.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "canbo-urinary-7kg",
+  "name": "Canbo Urinary Care 7 kg",
+  "category": "Alimentos",
+  "price": "144.90",
+  "stock": 16,
+  "image": "canbo-urinary-7kg.jpg",
+  "description": "Alimento seco para gato adulto con cuidado urinario.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "catchow-delimix-8kg",
+  "name": "Cat Chow Delimix 8 kg",
+  "category": "Alimentos",
+  "price": "85.00",
+  "stock": 34,
+  "image": "catchow-delimix-8kg.jpg",
+  "description": "Alimento seco para gato adulto.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "catchow-esterilizado-8kg",
+  "name": "Cat Chow Esterilizado Adulto Pescado 8 kg",
+  "category": "Alimentos",
+  "price": "85.00",
+  "stock": 15,
+  "image": "catchow-esterilizado-8kg.jpg",
+  "description": "Alimento seco para gato adulto esterilizado, sabor pescado.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "dogchow-adulto-7-5kg",
+  "name": "Dog Chow Alta Proteína Adulto 7.5 kg",
+  "category": "Alimentos",
+  "price": "90.70",
+  "stock": 16,
+  "image": "dogchow-adulto-7-5kg.jpg",
+  "description": "Alimento seco para perro adulto con mayor contenido de proteína.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "dogchow-humedo-cachorro",
+  "name": "Dog Chow Húmedo Cachorros Pollo",
+  "category": "Alimentos",
+  "price": "4.50",
+  "stock": 12,
+  "image": "dogchow-humedo-cachorro.jpg",
+  "description": "Alimento húmedo para cachorro, sabor pollo.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "dogchow-adulto-17kg",
+  "name": "Dog Chow Minis y Pequeños 17 kg",
+  "category": "Alimentos",
+  "price": "153.00",
+  "stock": 10,
+  "image": "dogchow-adulto-17kg.jpg",
+  "description": "Alimento seco para perro adulto de raza pequeña y mediana.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "mimaskot-cachorro-3kg",
+  "name": "Mimaskot Cachorros Razas Pequeñas 3 kg",
+  "category": "Alimentos",
+  "price": "25.90",
+  "stock": 4,
+  "image": "mimaskot-cachorro-3kg.jpg",
+  "description": "Alimento seco para cachorro de raza pequeña.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "mimaskot-gatitos-9kg",
+  "name": "Mimaskot Gatitos 9 kg",
+  "category": "Alimentos",
+  "price": "74.90",
+  "stock": 29,
+  "image": "mimaskot-gatitos-9kg.jpg",
+  "description": "Alimento seco para gatito en crecimiento.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "mimaskot-gatos-salmon-9kg",
+  "name": "Mimaskot Gatos Salmón 9 kg",
+  "category": "Alimentos",
+  "price": "75.90",
+  "stock": 20,
+  "image": "mimaskot-gatos-salmon-9kg.jpg",
+  "description": "Alimento seco para gato adulto, sabor salmón.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "mimaskot-mix-15kg",
+  "name": "Mimaskot Mix de Sabores 15 kg",
+  "category": "Alimentos",
+  "price": "94.90",
+  "stock": 21,
+  "image": "mimaskot-mix-15kg.jpg",
+  "description": "Alimento seco para perro adulto en presentación de 15 kg.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "mimaskot-senior-3kg",
+  "name": "Mimaskot Senior 3 kg",
+  "category": "Alimentos",
+  "price": "25.90",
+  "stock": 4,
+  "image": "mimaskot-senior-3kg.jpg",
+  "description": "Alimento seco para perro adulto mayor de 7 años.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "nutrican-adulto-15kg",
+  "name": "Nutrican Nutrición Total Adultos 15 kg",
+  "category": "Alimentos",
+  "price": "82.90",
+  "stock": 9,
+  "image": "nutrican-adulto-15kg.jpg",
+  "description": "Alimento seco para perro adulto, sabor carnes e hígados.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "nutrican-cachorro-15kg",
+  "name": "Nutrican Nutrición Total Cachorro 15 kg",
+  "category": "Alimentos",
+  "price": "82.90",
+  "stock": 20,
+  "image": "nutrican-cachorro-15kg.jpg",
+  "description": "Alimento seco para cachorro, sabor carnes y leche.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "pedigree-adulto-4kg",
+  "name": "Pedigree Adulto 4 kg",
+  "category": "Alimentos",
+  "price": "83.99",
+  "stock": 18,
+  "image": "pedigree-adulto-4kg.jpg",
+  "description": "Alimento seco para perro adulto.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "pedigree-cachorro-2kg",
+  "name": "Pedigree Cachorro 2 kg",
+  "category": "Alimentos",
+  "price": "43.59",
+  "stock": 27,
+  "image": "pedigree-cachorro-2kg.jpg",
+  "description": "Alimento seco para cachorro.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "pedigree-humedo-adulto",
+  "name": "Pedigree Húmedo Adulto Carne 100 g",
+  "category": "Alimentos",
+  "price": "4.30",
+  "stock": 5,
+  "image": "pedigree-humedo-adulto.jpg",
+  "description": "Alimento húmedo para perro adulto, sabor carne.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "proplan-adulto-mediano-12kg",
+  "name": "Pro Plan Adultos Raza Mediana Pollo 12 kg",
+  "category": "Alimentos",
+  "price": "336.00",
+  "stock": 38,
+  "image": "proplan-adulto-mediano-12kg.jpg",
+  "description": "Alimento seco para perro adulto de raza mediana, sabor pollo.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "proplan-kitten-3kg",
+  "name": "Pro Plan Kitten Gatitos 3 kg",
+  "category": "Alimentos",
+  "price": "159.20",
+  "stock": 21,
+  "image": "proplan-kitten-3kg.jpg",
+  "description": "Alimento seco para gatito en crecimiento.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "proplan-puppy-mediano-3kg",
+  "name": "Pro Plan Puppy Raza Mediana Pollo 3 kg",
+  "category": "Alimentos",
+  "price": "112.60",
+  "stock": 10,
+  "image": "proplan-puppy-mediano-3kg.jpg",
+  "description": "Alimento seco para cachorro de raza mediana, sabor pollo.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "proplan-sterilized-cat-3kg",
+  "name": "Pro Plan Sterilized Cat 3 kg",
+  "category": "Alimentos",
+  "price": "139.90",
+  "stock": 32,
+  "image": "proplan-sterilized-cat-3kg.jpg",
+  "description": "Alimento seco para gato esterilizado.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "ricocan-adulto-15kg",
+  "name": "Ricocan Adulto Multisabores 15 kg",
+  "category": "Alimentos",
+  "price": "99.00",
+  "stock": 28,
+  "image": "ricocan-adulto-15kg.jpg",
+  "description": "Alimento seco para perro adulto de todas las razas, sabor multisabores.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "ricocan-adulto-3kg",
+  "name": "Ricocan Adulto Multisabores 3 kg",
+  "category": "Alimentos",
+  "price": "29.50",
+  "stock": 26,
+  "image": "ricocan-adulto-3kg.jpg",
+  "description": "Alimento seco para perro adulto de todas las razas, presentación chica.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "ricocan-cachorro-3kg",
+  "name": "Ricocan Cachorro Carnes y Leche 3 kg",
+  "category": "Alimentos",
+  "price": "28.50",
+  "stock": 18,
+  "image": "ricocan-cachorro-3kg.jpg",
+  "description": "Alimento seco para cachorro de raza pequeña, sabor carnes y leche.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "ricocan-pate-adulto-330g",
+  "name": "Ricocan Paté Adulto Carne 330 g",
+  "category": "Alimentos",
+  "price": "5.50",
+  "stock": 18,
+  "image": "ricocan-pate-adulto-330g.jpg",
+  "description": "Alimento húmedo en paté para perro adulto, sabor carne.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "whiskas-adulto-1-5kg",
+  "name": "Whiskas Adulto Pescado 1.5 kg",
+  "category": "Alimentos",
+  "price": "29.90",
+  "stock": 20,
+  "image": "whiskas-adulto-1-5kg.jpg",
+  "description": "Alimento seco para gato adulto, sabor pescado.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "whiskas-gatito-pouch",
+  "name": "Whiskas Gatito Pollo 85 g",
+  "category": "Alimentos",
+  "price": "4.60",
+  "stock": 13,
+  "image": "whiskas-gatito-pouch.jpg",
+  "description": "Alimento húmedo para gatito, sabor pollo.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "mimaskot-arena-10kg",
+  "name": "Arena Sanitaria Mimaskot 10 kg",
+  "category": "Higiene y cuidado",
+  "price": "27.00",
+  "stock": 24,
+  "image": "mimaskot-arena-10kg.jpg",
+  "description": "Arena sanitaria aglutinante para gato.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "mimaskot-arena-5kg",
+  "name": "Arena Sanitaria Mimaskot 5 kg",
+  "category": "Higiene y cuidado",
+  "price": "16.00",
+  "stock": 6,
+  "image": "mimaskot-arena-5kg.jpg",
+  "description": "Arena sanitaria aglutinante para gato, presentación chica.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "petsfun-cepillo-doble",
+  "name": "Cepillo Doble Pet's Fun Rectangular",
+  "category": "Higiene y cuidado",
+  "price": "7.90",
+  "stock": 39,
+  "image": "petsfun-cepillo-doble.jpg",
+  "description": "Cepillo de dos caras para cepillar el pelo del perro o gato.",
+  "species": [
+   "gato",
+   "perro"
+  ]
+ },
+ {
+  "sku": "crema-dental-care",
+  "name": "Crema Dental Care con Cepillos",
+  "category": "Higiene y cuidado",
+  "price": "10.80",
+  "stock": 15,
+  "image": "crema-dental-care.jpg",
+  "description": "Crema dental para mascotas con cepillos incluidos.",
+  "species": [
+   "perro",
+   "gato"
+  ]
+ },
+ {
+  "sku": "hartz-shampoo-avena",
+  "name": "Hartz Shampoo Avena 532 ml",
+  "category": "Higiene y cuidado",
+  "price": "36.90",
+  "stock": 7,
+  "image": "hartz-shampoo-avena.jpg",
+  "description": "Shampoo de avena para perro.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "petcare-shampoo-gato",
+  "name": "Pet Care Shampoo para Gato 400 ml",
+  "category": "Higiene y cuidado",
+  "price": "14.90",
+  "stock": 10,
+  "image": "petcare-shampoo-gato.jpg",
+  "description": "Shampoo formulado para gato.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "petline-shampoo-dermatologico",
+  "name": "Pet Line Shampoo Dermatológico 350 ml",
+  "category": "Higiene y cuidado",
+  "price": "13.60",
+  "stock": 22,
+  "image": "petline-shampoo-dermatologico.jpg",
+  "description": "Shampoo dermatológico para perro y gato con piel sensible.",
+  "species": [
+   "gato",
+   "perro"
+  ]
+ },
+ {
+  "sku": "ricocan-shampoo-cachorro",
+  "name": "Ricocan Shampoo Cachorros 4 en 1 380 ml",
+  "category": "Higiene y cuidado",
+  "price": "16.50",
+  "stock": 29,
+  "image": "ricocan-shampoo-cachorro.jpg",
+  "description": "Shampoo 4 en 1 para cachorro.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "vetlinex-shampoo-clorhexidina",
+  "name": "Vetlinex Shampoo Clorhexidina 500 ml",
+  "category": "Higiene y cuidado",
+  "price": "45.50",
+  "stock": 19,
+  "image": "vetlinex-shampoo-clorhexidina.jpg",
+  "description": "Shampoo con clorhexidina para perro y gato.",
+  "species": [
+   "gato",
+   "perro"
+  ]
+ },
+ {
+  "sku": "arenero-cool-cat",
+  "name": "Arenero Cool Cat",
+  "category": "Accesorios",
+  "price": "79.90",
+  "stock": 29,
+  "image": "arenero-cool-cat.jpg",
+  "description": "Arenero abierto para gato con pala.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "arnes-chaleco-t2-azul",
+  "name": "Arnés Chaleco para Perro Sin Tiro Talla 2 Azul",
+  "category": "Accesorios",
+  "price": "47.00",
+  "stock": 10,
+  "image": "arnes-chaleco-t2-azul.jpg",
+  "description": "Arnés tipo chaleco para perro, talla 2, color azul.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "bozal-perro-t5",
+  "name": "Bozal para Perro Talla 5",
+  "category": "Accesorios",
+  "price": "40.60",
+  "stock": 40,
+  "image": "bozal-perro-t5.jpg",
+  "description": "Bozal para perro, talla 5.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "petsfun-cama-m",
+  "name": "Cama Antirasguño Pet's Fun Talla M",
+  "category": "Accesorios",
+  "price": "99.00",
+  "stock": 4,
+  "image": "petsfun-cama-m.jpg",
+  "description": "Cama con base antideslizante para mascota, talla mediana.",
+  "species": [
+   "perro",
+   "gato"
+  ]
+ },
+ {
+  "sku": "cama-transportadora-capsula",
+  "name": "Cama Transportadora Cápsula para Gato",
+  "category": "Accesorios",
+  "price": "119.90",
+  "stock": 21,
+  "image": "cama-transportadora-capsula.jpg",
+  "description": "Cama transportadora tipo cápsula para gato.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "cartera-transportadora-m",
+  "name": "Cartera Transportadora Azul Talla M",
+  "category": "Accesorios",
+  "price": "52.50",
+  "stock": 37,
+  "image": "cartera-transportadora-m.jpg",
+  "description": "Bolso de tela para transportar perro o gato pequeño.",
+  "species": [
+   "gato",
+   "perro"
+  ]
+ },
+ {
+  "sku": "petsfun-collar-m",
+  "name": "Collar Pet's Fun Poliéster Talla M Gris",
+  "category": "Accesorios",
+  "price": "5.50",
+  "stock": 38,
+  "image": "petsfun-collar-m.jpg",
+  "description": "Collar de poliéster para perro, talla mediana.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "petsfun-correa-verde",
+  "name": "Correa Pet's Fun Poliéster 120 cm Verde",
+  "category": "Accesorios",
+  "price": "10.90",
+  "stock": 25,
+  "image": "petsfun-correa-verde.jpg",
+  "description": "Correa de poliéster de 120 cm para perro.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "basa-plato-600ml",
+  "name": "Plato Basa Yumy 600 ml",
+  "category": "Accesorios",
+  "price": "9.90",
+  "stock": 4,
+  "image": "basa-plato-600ml.jpg",
+  "description": "Plato plástico para alimento o agua, 600 ml.",
+  "species": [
+   "perro",
+   "gato"
+  ]
+ },
+ {
+  "sku": "mancuerna-plastico-perro",
+  "name": "Mancuerna de Plástico para Perro",
+  "category": "Juguetes",
+  "price": "14.90",
+  "stock": 31,
+  "image": "mancuerna-plastico-perro.jpg",
+  "description": "Juguete mordedor de plástico con forma de mancuerna.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "petsfun-pelotas-tenis-x3",
+  "name": "Pack 3 Pelotas de Tenis Pet's Fun",
+  "category": "Juguetes",
+  "price": "7.90",
+  "stock": 19,
+  "image": "petsfun-pelotas-tenis-x3.jpg",
+  "description": "Tres pelotas tipo tenis para perro.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "petcare-pelota-colores",
+  "name": "Pelota de Colores Pet Care",
+  "category": "Juguetes",
+  "price": "14.60",
+  "stock": 27,
+  "image": "petcare-pelota-colores.jpg",
+  "description": "Pelota de goma para perro.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "rascat-rascador-bandeja",
+  "name": "Rascat Rascador Bandeja Simple",
+  "category": "Juguetes",
+  "price": "11.00",
+  "stock": 14,
+  "image": "rascat-rascador-bandeja.jpg",
+  "description": "Rascador de cartón corrugado en bandeja para gato.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "petcare-catnip-raton",
+  "name": "Ratón con Catnip Pet Care",
+  "category": "Juguetes",
+  "price": "7.89",
+  "stock": 3,
+  "image": "petcare-catnip-raton.jpg",
+  "description": "Ratón de juguete con catnip para gato.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "bravecto-10-20kg",
+  "name": "Bravecto 10 a 20 kg",
+  "category": "Salud/Medicamentos de venta libre",
+  "price": "115.00",
+  "stock": 38,
+  "image": "bravecto-10-20kg.jpg",
+  "description": "Tableta masticable contra pulgas y garrapatas para perro de 10 a 20 kg, protección por 12 semanas.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "bravecto-plus-gato-2-8-6-25",
+  "name": "Bravecto Plus Pipeta para Gato 2.8 a 6.25 kg",
+  "category": "Salud/Medicamentos de venta libre",
+  "price": "112.50",
+  "stock": 20,
+  "image": "bravecto-plus-gato-2-8-6-25.jpg",
+  "description": "Pipeta contra pulgas y garrapatas para gato de 2.8 a 6.25 kg.",
+  "species": [
+   "gato"
+  ]
+ },
+ {
+  "sku": "dermoxil-shampoo-250ml",
+  "name": "Dermoxil Shampoo 250 ml",
+  "category": "Salud/Medicamentos de venta libre",
+  "price": "72.70",
+  "stock": 13,
+  "image": "dermoxil-shampoo-250ml.jpg",
+  "description": "Shampoo antiséptico con peróxido de benzoilo para perro y gato.",
+  "species": [
+   "gato",
+   "perro"
+  ]
+ },
+ {
+  "sku": "drontal-ps-perro-chico",
+  "name": "Drontal PS Perro Chico",
+  "category": "Salud/Medicamentos de venta libre",
+  "price": "43.40",
+  "stock": 22,
+  "image": "drontal-ps-perro-chico.jpg",
+  "description": "Desparasitante interno para perro pequeño.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "drontal-puppy-20ml",
+  "name": "Drontal Puppy Suspensión Oral 20 ml",
+  "category": "Salud/Medicamentos de venta libre",
+  "price": "40.00",
+  "stock": 31,
+  "image": "drontal-puppy-20ml.jpg",
+  "description": "Desparasitante oral para cachorro.",
+  "species": [
+   "perro"
+  ]
+ },
+ {
+  "sku": "frontline-solucion-250ml",
+  "name": "Frontline Solución 250 ml",
+  "category": "Salud/Medicamentos de venta libre",
+  "price": "98.50",
+  "stock": 29,
+  "image": "frontline-solucion-250ml.jpg",
+  "description": "Solución cutánea contra pulgas y garrapatas.",
+  "species": [
+   "perro",
+   "gato"
+  ]
+ },
+ {
+  "sku": "frontline-spray-100ml",
+  "name": "Frontline Spray 100 ml",
+  "category": "Salud/Medicamentos de venta libre",
+  "price": "69.90",
+  "stock": 32,
+  "image": "frontline-spray-100ml.jpg",
+  "description": "Spray contra pulgas y garrapatas para perro y gato.",
+  "species": [
+   "gato",
+   "perro"
+  ]
+ },
+ {
+  "sku": "seresto-collar-perro",
+  "name": "Seresto Collar Perro +8 kg",
+  "category": "Salud/Medicamentos de venta libre",
+  "price": "215.00",
+  "stock": 6,
+  "image": "seresto-collar-perro.jpg",
+  "description": "Collar contra pulgas y garrapatas para perro de más de 8 kg.",
+  "species": [
+   "perro"
+  ]
+ }
+]

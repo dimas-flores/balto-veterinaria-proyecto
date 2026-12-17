@@ -46,6 +46,7 @@ drush php:script /opt/balto/scripts/update-social-services.php
 drush php:script /opt/balto/scripts/update-service-pages.php
 drush php:script /opt/balto/scripts/update-manual-payments.php
 drush php:script /opt/balto/scripts/update-product-photos.php
+drush php:script /opt/balto/scripts/import-referencial.php
 drush php:script /opt/balto/scripts/update-product-descriptions.php
 drush --yes en balto_payments balto_automation
 drush php:script /opt/balto/scripts/prepare-automatic-payments.php

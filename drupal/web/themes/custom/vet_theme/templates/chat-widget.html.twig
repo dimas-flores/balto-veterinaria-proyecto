@@ -1,6 +1,6 @@
 {# El navegador solo conoce la URL pública de n8n; nunca la API key de Drupal. #}
 <aside class="balto-chat" aria-label="Asistente de BALTO">
-  <button type="button" class="chat-launcher" aria-controls="balto-chat-panel" aria-expanded="false"><span aria-hidden="true">{% include '@vet_theme/templates/icon.html.twig' with {icon: 'chat'} only %}</span> <span>{{ vet_english ? "Let’s chat" : "Conversemos" }}</span></button>
+  <button type="button" class="chat-launcher" aria-controls="balto-chat-panel" aria-expanded="false"><span aria-hidden="true"><img class="chat-mascot" src="{{ base_path ~ directory }}/images/asistente-perrito.svg" width="56" height="56" alt="" /></span> <span>{{ vet_english ? "Let’s chat" : "Conversemos" }}</span></button>
   <section id="balto-chat-panel" class="chat-panel" aria-labelledby="chat-title" hidden>
     <header class="chat-header"><div><strong id="chat-title">{{ vet_english ? "BALTO assistant" : "Asistente BALTO" }}</strong><small>{{ vet_english ? "Product and shop information" : "Productos y orientación de la tienda" }}</small></div><button type="button" class="chat-close" aria-label="Cerrar chat">{% include '@vet_theme/templates/icon.html.twig' with {icon: 'close'} only %}</button></header>
     <p class="chat-disclaimer">{{ vet_english ? "BALTO’s virtual assistant does not replace a veterinary consultation. Please do not share personal information." : "Asistente virtual de BALTO. No reemplaza una consulta veterinaria. No envíe datos personales." }}</p>

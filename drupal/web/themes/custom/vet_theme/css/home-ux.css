@@ -624,7 +624,22 @@ a.map-caption:focus-visible {
 .locations-info > .local-facade + .address-row { padding-top: 24px; }
 
 .header-actions .account-link { white-space: nowrap; font-size: 13px; }
+/* Acerca el pie a la última sección de la portada. */
+.contact-section { padding-block: 24px 18px; }
+.site-footer { padding-top: 0 !important; }
 @media (max-width: 600px) {
   .header-actions { gap: 8px; }
   .header-actions .account-link { font-size: 12px; }
+}
+
+/* Contact, social links and payments share one compact footer row. */
+.site-footer .footer-main { display: grid; gap: 28px; padding-block: 28px; border-top: 1px solid var(--line); }
+.site-footer .footer-top { display: grid; grid-template-columns: 1fr; gap: 24px; padding: 0; }
+.site-footer .footer-top > div { min-width: 0; }
+.site-footer .footer-main h2 { margin-top: 0; }
+.site-footer .payment-strip { border: 0; padding: 0; min-width: 0; }
+.site-footer .payment-chip { width: 100%; }
+@media (min-width: 1000px) {
+  .site-footer .footer-main { grid-template-columns: 1.4fr 1fr; gap: 48px; }
+  .site-footer .footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
 }
