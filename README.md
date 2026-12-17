@@ -6,6 +6,15 @@ Este proyecto académico documenta el análisis, diseño e implementación de un
 
 Para ejecutar la demostración en una computadora local, consulta la [guía de instalación y ejecución](#preparar-y-levantar-la-demo).
 
+## Ver la tienda en línea
+
+- Tienda: <https://balto.mijaelflores.dev> (o <http://3.211.103.160>).
+- El servidor está en un laboratorio de AWS: los enlaces solo abren mientras la sesión del laboratorio está iniciada.
+
+Para probar una compra no hace falta crear cuenta. Elige **Pagar al recoger** y, al terminar, abre **Ver comprobante de demostración** (sin validez tributaria). Los productos, precios y existencias son de ejemplo.
+
+![Portada de BALTO](docs/capturas/fase-2-portada.png)
+
 ## Diseño de tienda y pagos automáticos preparados
 
 La portada incluye búsqueda, navegación por mascota y productos cargados desde Commerce. Referencias y recursos en [diseño](docs/recursos-diseno.md).
@@ -190,10 +199,12 @@ Catálogo: [página completa](docs/capturas/fase-3-catalogo.png), [vista móvil]
 ## Pedidos con pago coordinado y administración
 
 El checkout ofrece **Pagar al recoger**, **Yape coordinado por WhatsApp** y
-**Tarjeta (simulado)** cuando se configura Mercado Pago Checkout Pro con
+**Tarjeta – Mercado Pago (prueba)** cuando se configura Mercado Pago Checkout Pro con
 credenciales y cuentas peruanas de prueba. El entorno local puede usar la
 pasarela manual **Pago simulado** configurada en Drupal. Los dos primeros crean un
 pago manual pendiente: la web no transfiere dinero ni confirma capturas.
+Al terminar la compra se muestra un **comprobante de demostración** imprimible (Ctrl+P), que no es una boleta ni factura ante SUNAT. Existe además una integración de cobros reales de Mercado Pago, deshabilitada y sin probar de punta a punta ([notas](docs/mercado-pago-produccion.md)).
+
 El pedido queda pendiente de revisión del establecimiento y muestra un botón de
 WhatsApp con su número, productos y total. El mensaje se abre para que el
 cliente lo revise y envíe; no se envía automáticamente.
@@ -226,7 +237,7 @@ Ejecuta `python3 tests/phase5-api.py` para comprobarla; la prueba edita temporal
 
 ## Conversar con el asistente
 
-Abre <http://localhost:8080> y pulsa **Conversemos**. Prueba «precio de Dog Chow», «disponibilidad de BAL-ALI-004», «servicios» u «horarios». Funciona sin IA externa y señala los productos y horarios de ejemplo. [Guía, importación, URL, privacidad y capturas de fase 6](docs/fase-6.md).
+Abre <http://localhost:8080> y pulsa el perrito **¿Te ayudo?**. Prueba «precio de Dog Chow», «disponibilidad de BAL-ALI-004», «servicios» u «horarios». Entiende seguimientos como «el más barato» o «¿y para gato?», aclara que no hay envíos a domicilio y no diagnostica. Funciona sin IA externa (con claves de Gemini responde de forma más natural) y señala los productos y horarios de ejemplo. [Guía, importación, URL, privacidad y capturas de fase 6](docs/fase-6.md).
 
 ![Chat de BALTO](docs/capturas/fase-6-chat-escritorio.png)
 
