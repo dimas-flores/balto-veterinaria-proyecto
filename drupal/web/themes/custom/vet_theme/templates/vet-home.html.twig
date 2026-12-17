@@ -20,31 +20,13 @@
     {% if business.service_pricing_note %}<div class="services-pricing-note"><p>{{ business.service_pricing_note }}</p></div>{% endif %}
     {# Frase corta por servicio; si se agrega uno nuevo, se usa su descripción. #}
     {% set short_text = {'Curaciones y tratamientos': 'Heridas y cuidados', 'Rayos X': 'Huesos y órganos por dentro', 'Ecografía': 'Diagnóstico por imagen', 'Cirugías de esterilización': 'Cirugía programada', 'Laboratorio clínico': 'Hemograma y más análisis', 'Internamiento 24 horas': 'Cuidado de día y de noche', 'Cirugías traumatológicas': 'Fracturas y lesiones', 'Vacunación': 'Protégelo a tiempo', 'Oftalmología': 'La salud de sus ojos', 'Peluquería y spa': 'Baño, corte y uñas', 'Desparasitación': 'Contra pulgas y lombrices'} %}
-    {% set service_photo = {'Curaciones y tratamientos': 'curaciones', 'Rayos X': 'rayosx', 'Ecografía': 'ecografia', 'Cirugías de esterilización': 'esterilizacion', 'Laboratorio clínico': 'laboratorio', 'Internamiento 24 horas': 'internamiento', 'Cirugías traumatológicas': 'trauma', 'Vacunación': 'vacunacion', 'Oftalmología': 'oftalmologia', 'Peluquería y spa': 'peluqueria', 'Desparasitación': 'desparasitacion'} %}
+    {% set service_photo = {'Curaciones y tratamientos': 'svc-curaciones', 'Rayos X': 'real-rayosx', 'Ecografía': 'real-ecografia', 'Cirugías de esterilización': 'real-cirugia', 'Laboratorio clínico': 'svc-laboratorio', 'Internamiento 24 horas': 'real-internamiento', 'Cirugías traumatológicas': 'svc-trauma', 'Vacunación': 'svc-vacunacion', 'Oftalmología': 'svc-oftalmologia', 'Peluquería y spa': 'svc-peluqueria', 'Desparasitación': 'svc-desparasitacion'} %}
     <div class="services-grid">
       {% for service in services %}
-        <a class="service-card{% if service.icon == 'moon' %} service-card-featured{% endif %}" href="{{ service.url }}">{% set photo = service_photo[service.title|render|striptags|trim]|default(null) %}{% if photo %}<img class="service-photo" src="{{ assets }}/images/svc-{{ photo }}.webp" width="700" height="560" alt="" loading="lazy" decoding="async" />{% endif %}<span class="service-icon">{% include '@vet_theme/templates/icon.html.twig' with {icon: service.icon} only %}</span><h3>{{ service.title }}</h3><p>{{ short_text[service.title|render|striptags|trim]|default(service.description) }}</p></a>
+        <a class="service-card{% if service.icon == 'moon' %} service-card-featured{% endif %}" href="{{ service.url }}">{% set photo = service_photo[service.title|render|striptags|trim]|default(null) %}{% if photo %}<img class="service-photo" src="{{ assets }}/images/{{ photo }}.webp" width="700" height="560" alt="" loading="lazy" decoding="async" />{% endif %}<span class="service-icon">{% include '@vet_theme/templates/icon.html.twig' with {icon: service.icon} only %}</span><h3>{{ service.title }}</h3><p>{{ short_text[service.title|render|striptags|trim]|default(service.description) }}</p></a>
       {% else %}<p class="empty-state">{{ vet_english ? "We are updating our services. Contact us on WhatsApp for help." : "Estamos actualizando nuestros servicios. Escríbenos por WhatsApp para orientarte." }}</p>{% endfor %}
     </div>
-    <p class="services-photo-note">Fotos referenciales.</p>
-  </div>
-</section>
-
-{# Fotos reales del equipo y los equipos de BALTO, tomadas de sus publicaciones de Facebook. #}
-<section id="clinica" class="section clinic-work" aria-labelledby="clinic-work-title">
-  <div class="container">
-    <div class="section-heading"><div><h2 id="clinic-work-title">{{ vet_english ? "How we work" : "Así trabajamos" }}</h2></div><p>{{ vet_english ? "Photos of our team at the Juliaca clinic." : "Fotos de nuestro equipo en la clínica de Juliaca." }}</p></div>
-    <div class="clinic-work-grid">
-      {% for photo in [
-        {file: 'clinica-cirugia', title: 'Cirugía', text: 'Quirófano equipado para esterilizaciones, fracturas y tejidos blandos.', alt: 'Veterinario de BALTO con uniforme quirúrgico verde en el quirófano'},
-        {file: 'clinica-monitoreo', ext: 'webp', title: 'Monitoreo', text: 'Anestesia controlada y monitoreo durante toda la cirugía.', alt: 'Veterinario de BALTO revisando los monitores junto a un paciente anestesiado'},
-        {file: 'clinica-ecografia', title: 'Ecografía', text: 'Ecografías en la clínica para un diagnóstico rápido.', alt: 'Veterinaria de BALTO realizando una ecografía'},
-        {file: 'clinica-hospitalizacion', ext: 'webp', title: 'Hospitalización', text: 'Pacientes internados con suero por bomba de infusión.', alt: 'Cachorro hospitalizado con suero conectado a una bomba de infusión'},
-        {file: 'clinica-rayosx', title: 'Rayos X', text: 'Equipo de rayos X digital en la clínica.', alt: 'Veterinario de BALTO ajustando el equipo de rayos X'},
-      ] %}
-        <figure class="clinic-work-card"><img src="{{ assets }}/images/{{ photo.file }}.{{ photo.ext|default('jpg') }}" width="640" height="480" alt="{{ photo.alt }}" loading="lazy" decoding="async" /><figcaption><strong>{{ photo.title }}</strong><span>{{ photo.text }}</span></figcaption></figure>
-      {% endfor %}
-    </div>
+    <p class="services-photo-note">Rayos X, Ecografía, Esterilización e Internamiento: fotos de nuestra clínica en Juliaca. Las demás son referenciales.</p>
   </div>
 </section>
 
