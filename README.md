@@ -40,6 +40,8 @@ No hace falta instalar PHP, Composer, Drupal ni MariaDB en la computadora del pr
 
 ## Preparar y levantar la demo
 
+**En Windows:** instala Docker Desktop y Git, ábrelo y haz doble clic en `instalar.bat`. No hace falta Python. Los pasos de abajo son para Linux o macOS.
+
 1. Abre una terminal en la carpeta del repositorio.
 2. Comprueba el motor y Compose:
 

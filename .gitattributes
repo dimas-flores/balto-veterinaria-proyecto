@@ -1,4 +1,5 @@
-* text=auto
+* text=auto eol=lf
+*.bat text eol=crlf
 *.php text eol=lf
 *.module text eol=lf
 *.theme text eol=lf
