@@ -23,7 +23,7 @@ if (getenv('BALTO_MERCADO_PAGO_TEST_TOKEN')) {
       'plugin' => 'balto_mercado_pago_test',
       'status' => TRUE,
       'weight' => 0,
-      'configuration' => ['mode' => 'test', 'display_label' => 'Tarjeta (simulado)', 'collect_billing_information' => FALSE],
+      'configuration' => ['mode' => 'test', 'display_label' => 'Tarjeta – Mercado Pago (prueba)', 'collect_billing_information' => FALSE],
       'conditions' => [],
       'conditionOperator' => 'AND',
     ])->save();

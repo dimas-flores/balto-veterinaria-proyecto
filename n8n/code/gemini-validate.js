@@ -1,7 +1,9 @@
 // La IA solo puede seleccionar consultas de lectura predefinidas.
 const fallback = $('¿Qué pregunta el cliente?').first().json;
 let context = {...fallback, engine: 'rules'};
-if (fallback.status === 200) {
+// Una clasificación clínica local incluye síntomas, urgencias y seguimientos.
+// La IA no debe reemplazarla por una búsqueda comercial.
+if (fallback.status === 200 && fallback.intent !== 'clinical') {
   try {
     const response = $input.first().json;
     if (response.candidates?.[0]?.finishReason !== 'STOP') throw new Error('Respuesta incompleta');
@@ -15,7 +17,7 @@ if (fallback.status === 200) {
       ...fallback, // Gemini a veces responde «catalog» aunque el cliente nombre su mascota: las reglas detectan la especie.
       intent: asksCapabilities ? 'identity' : (value.intent === 'catalog' && fallback.species ? 'category'
         // Gemini a veces marca «clinical» sin que haya síntomas: sin indicios de enfermedad se conserva lo que dedujeron las reglas.
-        : value.intent === 'clinical' && !/\b(?:sintomas?|enferm\w*|vomit\w*|diarrea|tos|fiebre|herid\w*|dolor\w*|sangr\w*|cojea|cojo|medicin\w*|dosis|tratamiento|pastillas?|jarabe|inyecci\w*|malestar|decaid\w*|veneno|intoxic\w*|convuls\w*|infecci\w*|alergia|parasit\w*|pulgas?|garrapatas?)\b/.test(fallback.text) ? (fallback.species ? 'category' : fallback.intent)
+        : value.intent === 'clinical' && !/\b(?:sintomas?|enferm\w*|vomit\w*|diarrea|tos|fiebre|herid\w*|dolor\w*|sangr\w*|cojea|cojo|medicin\w*|dosis|tratamiento|pastillas?|jarabe|inyecci\w*|malestar|decaid\w*|veneno|intoxic\w*|convuls\w*|infecci\w*|alergia|parasit\w*|pulgas?|garrapatas?)\b/.test(fallback.text) ? fallback.intent
         : value.intent),
       asksCapabilities, q, text: fallback.text + ' ' + q, engine: 'gemini',
     };

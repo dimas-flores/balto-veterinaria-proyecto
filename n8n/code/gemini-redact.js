@@ -31,8 +31,13 @@ try {
     if (invented) return result(false);
     // El chat no reserva ni guarda productos: si Gemini lo ofrece, se usa el texto de Drupal.
     if (/\b(?:te (?:lo |la |los |las )?(?:guardo|reservo|separo|aparto|guardemos|reservemos|separemos|apartemos)|(?:guardar|reservar|separar|apartar)(?:te|tela|telo)|(?:guardemos|reservemos|apartemos))\b/i.test(answer)) return result(false);
+    if (/\ble (?:separe|separo|guarde|guardo|reserve|reservo|aparte|aparto)(?:mos)?\b/i.test(answer)) return result(false);
     const normalizedAnswer = answer.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     if (/\b(?:dosis|receta|administrale|medica|ibuprofeno|paracetamol|miligramos)\b/.test(normalizedAnswer)) return result(false);
+    const normalizedBase = base.body.reply.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (/\bdomingos?\b/.test(String(context.text || '')) && /no atienden los domingos/.test(normalizedBase) && !/\b(?:no atienden|cerrad[oa]s?|no abr(?:en|imos))\b[^.!?]*\bdomingos?\b/.test(normalizedAnswer)) return result(false);
+    if (base.body.notFound && /\b(?:si (?:hay|tenemos|esta disponible)|disponible|en stock)\b/.test(normalizedAnswer)) return result(false);
+    if (/el precio .*no esta publicado/.test(normalizedBase) && /(?:s\/|soles|cuesta)\s*\d/.test(normalizedAnswer)) return result(false);
     return result(true, {...base.body, reply: answer});
   }
 

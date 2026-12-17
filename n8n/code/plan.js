@@ -11,7 +11,7 @@ else if (context.intent === 'category') {
   const category = categories.find(c => normalize(c.name).split(/[^a-z]+/).filter(w => w.length > 4).some(w => (context.shoppingCategory || context.text).includes(w) || (context.shoppingCategory || context.text).includes(w.replace(/s$/, ''))));
   const filters = [];
   if (category) filters.push('category=' + encodeURIComponent(category.id));
-  const search = [context.age, context.size].filter(Boolean).join(' ');
+  const search = [context.productGroup || ['cachorro', 'gatito'].includes(context.age) ? '' : context.age, context.size].filter(Boolean).join(' ');
   if (search) filters.push('q=' + encodeURIComponent(search));
   if (context.species) filters.push('species=' + encodeURIComponent(context.species));
   path = '/api/vet/products' + (filters.length ? '?' + filters.join('&') : '');

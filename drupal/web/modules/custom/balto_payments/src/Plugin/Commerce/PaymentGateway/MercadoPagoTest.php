@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
 #[CommercePaymentGateway(
   id: 'balto_mercado_pago_test',
   label: new TranslatableMarkup('Mercado Pago Checkout Pro de prueba'),
-  display_label: new TranslatableMarkup('Tarjeta (simulado)'),
+  display_label: new TranslatableMarkup('Tarjeta – Mercado Pago (prueba)'),
   modes: ['test' => new TranslatableMarkup('Prueba')],
   forms: ['offsite-payment' => MercadoPagoTestForm::class],
   requires_billing_information: FALSE,

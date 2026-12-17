@@ -127,7 +127,7 @@ condition('¿Faltan datos?', '={{ $json.path !== "/api/vet/schedule" && !$json.r
 http('Buscar en la tienda', "={{ 'http://drupal' + $json.path }}")
 node('Asistente BALTO · Preparar respuesta', 'code', {'jsCode': code('format.js')}, 2)
 
-condition('¿Redactar con Gemini?', '={{ $json.status === 200 && $("Recibir consulta").first().json.noAi !== true && (["pet_care", "unknown"].includes($json.body.intent) || ($json.body.intent === "clinical" && $("Recibir consulta").first().json.urgent !== true && $("Recibir consulta").first().json.medicationConcern !== true)) }}')
+condition('¿Redactar con Gemini?', '={{ $json.status === 200 && $("Recibir consulta").first().json.noAi !== true && $("Recibir consulta").first().json.urgent !== true && $("Recibir consulta").first().json.medicationConcern !== true && !["off_topic", "assistant_privacy", "acknowledgment", "delivery", "category", "catalog"].includes($json.body.intent) }}')
 draft_message = """={{ (() => {
     const prepared = $('Asistente BALTO · Preparar respuesta').first().json;
     const base = prepared.body;

@@ -12,3 +12,7 @@ services:
   balto_payments.mercado_pago:
     class: Drupal\balto_payments\Service\MercadoPagoClient
     arguments: ['@http_client']
+
+  balto_payments.mercado_pago_live:
+    class: Drupal\balto_payments\Service\MercadoPagoLiveClient
+    arguments: ['@http_client']

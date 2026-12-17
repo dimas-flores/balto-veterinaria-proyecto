@@ -53,7 +53,7 @@ else if (/^[¿¡\s]*(?:quien te (?:creo|hizo|desarrollo)|quien lo (?:creo|hizo|d
 else if (asksVaccineTiming) intent = 'pet_care';
 else if (multipleProducts) intent = 'multiple_products';
 else if (/\b(?:comprobante|voucher|captura)\b/.test(text) && /\b(?:enviar|envio|mando|mandar|subir|adjunt\w*|donde|yape|pago)\b/.test(text)) intent = 'payment_receipt';
-else if (/\b(?:estado|seguimiento|rastrear|listo|llego|entregado|ver|consultar|recoger|retiro|mis)\b/.test(text) && /\bpedidos?\b/.test(text)) intent = 'order_status';
+else if (/\b(?:estado|seguimiento|rastrear|listo|llego|entregado|ver|veo|reviso|revisar|consultar|recoger|retiro|mis)\b/.test(text) && /\bpedidos?\b/.test(text)) intent = 'order_status';
 else if (/\bcomo (?:puedo |hago para )?(?:comprar|hacer (?:un|mi) pedido)\b/.test(text)) intent = 'purchase';
 else if (mentionsParasites && asksForCare) intent = 'parasite_care';
 else if (/\b(?:cada cuanto|a que edad|desde cuando|cuantas veces|cuando (?:debo|puedo|se debe|hay que|le toca|empiezo)|como (?:cuido|bano|banar|alimento|educo|entreno|cepillo|limpio|corto|socializo)|que (?:debo|tengo que) (?:hacer|darle)|consejos?|cuidados?|recomendaciones?|tips?)\b/.test(text) && /\b(?:perr[oa]s?|gat[oa]s?|cachorr[oa]s?|gatit[oa]s?|perrit[oa]s?|mascotas?)\b|\b(?:vacun\w*|desparasit\w*|esteriliz\w*|castr\w*|bano|alimentacion|croquetas?|dientes|unas|pelo)\b/.test(text)) intent = 'pet_care';
@@ -125,6 +125,15 @@ if (size && rememberedSku && typeof previousProduct === 'string' && previousProd
   intent = 'product';
   q = (normalize(previousProduct).replace(/\b\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l)\b/g, '').trim() + ' ' + size[1] + ' ' + size[2]).trim().slice(0, 100);
 }
+// Pedidos «por uso»: la palabra no está en el nombre del producto, así que se arma un grupo.
+let productGroup = '';
+const antiParasite = /\b(?:anti\s?pulgas?|anti\s?garrapatas?|antiparasitari[oa]s?|desparasitantes?|pipetas?|garrapaticidas?|(?:para|contra)(?: las| los)? (?:pulgas|garrapatas|parasitos))\b/.test(text);
+const puppyAge = /\b(?:cachorr[oa]s?|gatit[oa]s?)\b/.exec(text);
+const asksToBuy = /\b(?:tienen?|tienes|venden|busco|quiero|kiero|hay|algo|comida|alimentos?|croquetas?)\b/.test(text);
+if (antiParasite && ['unknown', 'product', 'category', 'catalog', 'parasite_care', 'shopping_advice'].includes(intent)) productGroup = 'antiparasitos';
+else if (puppyAge && asksToBuy && ['unknown', 'product', 'category', 'catalog', 'shopping_advice'].includes(intent) &&
+    !/\b(?:collar|cama|correa|arnes|juguete|shampoo|champu|arena)/.test(text)) productGroup = puppyAge[0].startsWith('gat') ? 'gatitos' : 'cachorros';
+if (productGroup) intent = 'category';
 const money = text.match(/(?:s\/\.?\s*(\d{1,4}(?:[.,]\d{1,2})?)|\b(?:hasta|presupuesto(?: de)?|menos de|maximo(?: de)?)\s+(\d{1,4}(?:[.,]\d{1,2})?)\b|\b(\d{1,4}(?:[.,]\d{1,2})?)\s+sol(?:es)?\b)/);
 const parsedBudget = money ? Number((money[1] || money[2] || money[3]).replace(',', '.')) : null;
 const budget = parsedBudget > 0 ? parsedBudget : null;
@@ -141,7 +150,7 @@ if (ordering && ['unknown', 'product', 'category', 'catalog', 'shopping_advice']
   intent = explicitCategory || explicitSpecies || knownSearch ? 'category' : 'catalog';
 }
 if (entireCatalog && ['unknown', 'product', 'category', 'catalog'].includes(intent)) intent = 'catalog';
-const shoppingCategory = intent === 'category' ? (explicitCategory || (categoryFollowUp && knownCategory ? previousCategory : '')) : '';
+const shoppingCategory = productGroup ? (productGroup === 'antiparasitos' ? 'salud' : '') : intent === 'category' ? (explicitCategory || (categoryFollowUp && knownCategory ? previousCategory : '')) : '';
 const previousAge = input.body?.shoppingAge;
 const age = intent === 'category' && ageMatch && (shoppingCategory === 'alimentos' || ageFollowUp)
   ? ageMatch[1].replace(/s$/, '').replace(/a$/, 'o')
@@ -151,8 +160,38 @@ const shoppingBudget = ['category', 'catalog'].includes(intent)
   ? budget ?? (categoryFollowUp && hasBudgetContext ? previousBudget : null)
   : null;
 const ageSpecies = age.startsWith('gatit') ? 'gato' : age.startsWith('cachorr') ? 'perro' : '';
-const species = explicitSpecies || ageSpecies || inheritedSpecies;
-return { noAi: input.body?.noAi === true, intent, message, conversation, text, q, status, mentionsVaccination, asksCapabilities, followUp, species, shoppingCategory, shoppingBudget, age, urgent, medicationConcern, reportsCough, clinicalFollowUp, size: size ? size[1] + ' ' + size[2] : '', catalogView: ordering || (knownSearch ? catalogView : ''), resultLimit };
+const species = explicitSpecies || ageSpecies || inheritedSpecies || (productGroup === 'cachorros' ? 'perro' : productGroup === 'gatitos' ? 'gato' : '');
+// Seguimientos cortos («el más barato», «para gato», «es cachorro»): retoman el último tema pedido.
+const shortFollowUp = /^[¿¡\s]*(?:(?:y|pero|entonces)\s+)?(?:(?:el|la|cual es (?:el|la)|cuanto (?:cuesta|esta) el)\s+)?(?:mas (?:barat[oa]|economic[oa])|(?:es\s+|para\s+)?(?:(?:mi|un|una)\s+)?(?:(?:perr[oa]|gat[oa])s?(?:\s+(?:cachorr[oa]|adult[oa])s?)?|cachorr[oa]s?|gatit[oa]s?|adult[oa]s?))[?!.,\s]*$/.test(text);
+const pests = /pulga|garrapata|parasit|pipeta/;
+let topic = null;
+if (shortFollowUp && !urgent) {
+  for (const entry of [...conversation].reverse()) {
+    if (entry.role !== 'user') continue;
+    const said = normalize(entry.text);
+    const item = said.match(/\b(shampoo|champu|collar|cama|arnes|correa|juguete|pelota|arena|cepillo|rascador)(?:es|s)?\b/);
+    if (item) topic = {item: item[1]};
+    else if (pests.test(said)) topic = {group: 'antiparasitos'};
+    else if (/\b(?:comida|alimentos?|croquetas?)\b/.test(said)) topic = {food: true};
+    if (topic) { topic.said = said; break; }
+  }
+}
+let next = {intent, q, species, productGroup, shoppingCategory, age};
+if (topic) {
+  const talk = topic.said + ' ' + conversation.filter(e => e.role === 'user').map(e => normalize(e.text)).join(' ') + ' ' + text;
+  const last = pattern => [...talk.matchAll(pattern)].pop()?.[0] || '';
+  const animal = /gat/.test(last(/\b(?:perr[oa]s?|gat[oa]s?|gatit[oa]s?)\b/g)) ? 'gato' : last(/\bperr[oa]s?\b/g) ? 'perro' : species;
+  const stage = last(/\b(?:cachorr[oa]|gatit[oa]|adult[oa])s?\b/g);
+  if (topic.item) next = {...next, intent: 'product', q: topic.item, species: '', productGroup: '', shoppingCategory: ''};
+  else if (topic.group) next = {...next, intent: 'category', q: '', species: animal, productGroup: topic.group, shoppingCategory: 'salud', age: ''};
+  else next = {...next, intent: 'category', q: '', species: animal, shoppingCategory: 'alimentos',
+    productGroup: /^cach/.test(stage) ? 'cachorros' : /^gatit/.test(stage) ? 'gatitos' : '', age: /^adult/.test(stage) ? 'adulto' : ''};
+}
+// BALTO solo tiene productos para perro y gato: no ofrecerlos para otra especie.
+if (/\b(?:conejos?|hamsters?|cuy(?:es)?|aves?|loros?|pez|peces|tortugas?)\b/.test(text) && ['product', 'category', 'catalog', 'shopping_advice', 'unknown'].includes(next.intent) &&
+    /\b(?:comida|alimentos?|venden|tienen|hay|busco|quiero)\b/.test(text)) next = {...next, intent: 'category', q: '', species: '', productGroup: 'otra_especie', shoppingCategory: ''};
+({intent, q, productGroup} = next);
+return { noAi: input.body?.noAi === true, productGroup, intent, message, conversation, text, q, status, mentionsVaccination, asksCapabilities, followUp, species: next.species, shoppingCategory: next.shoppingCategory, shoppingBudget, age: next.age, urgent, medicationConcern, reportsCough, clinicalFollowUp, size: size ? size[1] + ' ' + size[2] : '', catalogView: ordering || (knownSearch ? catalogView : ''), resultLimit };
 }
 const input = $input.first().json;
 const primary = classify(input);

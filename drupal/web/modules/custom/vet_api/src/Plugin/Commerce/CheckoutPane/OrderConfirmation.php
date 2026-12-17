@@ -44,11 +44,12 @@ final class OrderConfirmation extends CheckoutPaneBase {
     $pane_form['number'] = ['#plain_text' => $this->t('Pedido @number · Total @total', ['@number' => $number, '@total' => $formatted_total])];
     $pane_form['status'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $cancelled ? $this->t('Pedido cancelado. No realices pagos para este pedido.') : ($simulated ? $this->t('Pago simulado – No se realiza ningún cobro real.') : ($this->order->isPaid() ? $this->t('Pago registrado por el establecimiento. Coordina el retiro con BALTO.') : $this->t('Pendiente de confirmación y pago. BALTO debe confirmar la disponibilidad y el total antes de que pagues.')))];
     if (!$simulated && !$cancelled) {
-      $method = $gateway_id === 'yape_coordinado' ? 'Yape coordinado por WhatsApp' : 'Pagar al recoger';
+      $mp_test = $gateway_id === 'mercado_pago_test';
+      $method = $mp_test ? 'Mercado Pago (prueba)' : ($gateway_id === 'yape_coordinado' ? 'Yape coordinado por WhatsApp' : 'Pagar al recoger');
       $pane_form['method'] = ['#type' => 'item', '#title' => $this->t('Medio elegido'), 'value' => ['#plain_text' => $method]];
-      $instructions = $gateway_id === 'yape_coordinado'
+      $instructions = $mp_test ? $this->t('Pago de prueba con Mercado Pago: no se realiza ningún cobro real. Coordina el retiro por WhatsApp.') : ($gateway_id === 'yape_coordinado'
         ? $this->t('Escríbenos primero. Después de confirmar tu pedido, te indicaremos cómo pagar por Yape. El pago se verificará en la aplicación del negocio; enviar una captura no lo confirma automáticamente.')
-        : $this->t('Coordina la disponibilidad y la hora de retiro por WhatsApp. Pagarás en el local cuando recojas tu pedido.');
+        : $this->t('Coordina la disponibilidad y la hora de retiro por WhatsApp. Pagarás en el local cuando recojas tu pedido.'));
       $pane_form['instructions'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $instructions];
       $pane_form['pickup'] = ['#type' => 'item', '#title' => $this->t('Retiro en tienda'), 'value' => ['#plain_text' => ($business['addresses'][0] ?? '') . '. ' . ($business['consultation_schedule'] ?? '')]];
       // Solo información del pedido; no añadir correo, teléfono ni datos sensibles.
@@ -64,7 +65,22 @@ final class OrderConfirmation extends CheckoutPaneBase {
       if (preg_match('/^9\d{8}$/', $phone)) {
         $pane_form['whatsapp'] = ['#type' => 'link', '#title' => $this->t('Coordinar pedido por WhatsApp'), '#url' => Url::fromUri('https://wa.me/51' . $phone, ['query' => ['text' => $message]]), '#attributes' => ['class' => ['button', 'order-whatsapp'], 'target' => '_blank', 'rel' => 'noopener noreferrer']];
       }
-      if ($gateway_id === 'yape_coordinado' && !$this->order->isPaid() && preg_match('/^9\d{8}$/', $phone)) {
+    // Dentro del checkout: hereda el control de acceso del pedido.
+    $receipt_rows = [];
+    foreach ($this->order->getItems() as $item) {
+      $price = $item->getTotalPrice();
+      $receipt_rows[] = [$item->getTitle(), $item->getQuantity(), $price ? 'S/ ' . number_format((float) $price->getNumber(), 2) : ''];
+    }
+    $pane_form['demo_receipt'] = [
+      '#type' => 'details', '#title' => $this->t('Ver comprobante de demostración'),
+      'notice' => ['#markup' => '<h3>BALTO · Comprobante de demostración</h3><p><strong>SIN VALIDEZ TRIBUTARIA</strong></p><p>Ejemplo académico. No es una boleta ni una factura electrónica emitida ante SUNAT. Este documento no acredita por sí solo un pago.</p>'],
+      'number' => ['#plain_text' => 'Referencia DEMO-' . $this->order->id()],
+      'items' => ['#type' => 'table', '#header' => [$this->t('Producto'), $this->t('Cantidad'), $this->t('Importe')], '#rows' => $receipt_rows],
+      'total' => ['#type' => 'item', '#title' => $this->t('Total del pedido'), 'value' => ['#plain_text' => $formatted_total]],
+      'payment' => ['#type' => 'item', '#title' => $this->t('Estado'), 'value' => ['#plain_text' => $cancelled ? 'Cancelado' : ($simulated ? 'Demostración: pago ficticio' : ($this->order->isPaid() ? ($gateway_id === 'mercado_pago_test' ? 'Pago de prueba registrado' : 'Pago registrado') : 'Pendiente de pago'))]],
+      'print_help' => ['#markup' => '<p>Para imprimir o guardar como PDF: abre este comprobante y pulsa Ctrl+P (⌘P en Mac).</p>'],
+    ];
+    if ($gateway_id === 'yape_coordinado' && !$this->order->isPaid() && preg_match('/^9\d{8}$/', $phone)) {
         $receipt_message = $this->t('Hola, BALTO. Adjunto el comprobante de Yape del pedido @number por @total. Por favor, confirmen la recepción.', ['@number' => $number, '@total' => $formatted_total]);
         $pane_form['receipt'] = [
           '#type' => 'link',

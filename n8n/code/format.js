@@ -60,7 +60,7 @@ else if (context.intent === 'shopping_advice') {
   reply = '¡Claro! ¿Qué busca para su mascota: alimento, algo para el paseo, higiene o un juguete? Cuénteme qué necesita y le mostraré opciones de la tienda.';
 }
 else if (context.intent === 'delivery') {
-  reply = 'Puede solicitar retiro en tienda. Si necesita entrega a domicilio, consulte por WhatsApp si BALTO puede atender su zona y cuál sería el costo.';
+  reply = `Por ahora no hacemos envíos a domicilio. Los pedidos de la tienda se recogen en BALTO${business?.addresses?.[0] ? ': ' + business.addresses[0] : ''}. Puede pagar al recoger o coordinar el pago por Yape.`;
 }
 else if (context.intent === 'appointment') {
   reply = 'Puedo ayudarle a preparar su solicitud de cita. El equipo de BALTO confirmará la disponibilidad por WhatsApp.';
@@ -152,6 +152,10 @@ else if (['product', 'category', 'catalog'].includes(context.intent)) {
     products = products.filter(product => exactSize.test(product.name));
   }
   if (context.intent === 'product' && context.q === 'collar' && !plan.alternative) products = products.filter(product => !/isabelino/i.test(product.name));
+  const groups = {otra_especie: /$^/, antiparasitos: /frontline|bravecto|drontal|seresto/i, cachorros: /cachorr|puppy/i, gatitos: /gatit|kitten/i};
+  const group = context.productGroup || ({cachorro: 'cachorros', gatito: 'gatitos'}[context.age] ?? '');
+  if (Object.hasOwn(groups, group)) products = products.filter(product => groups[group].test(product.name) && (group === 'antiparasitos' || /^alimentos/i.test(product.category || '')));
+  if (context.q === 'collar') products = products.filter(product => !/seresto/i.test(product.name));
   const budget = context.shoppingBudget;
   if (budget != null && !context.shoppingCategory) {
     products = products.filter(product => !/^salud\b/i.test(product.category || ''));
@@ -161,7 +165,7 @@ else if (['product', 'category', 'catalog'].includes(context.intent)) {
   if (budget != null) products = products.filter(product => Number.isFinite(Number(product.price_number)) && Number(product.price_number) <= budget);
   const descending = context.catalogView === 'price_desc';
   if (ranked) products.sort((a, b) => (descending ? -1 : 1) * (Number(a.price_number) - Number(b.price_number)));
-  const limit = context.resultLimit ?? (ranked ? 3 : 5);
+  const limit = context.resultLimit ?? (ranked ? 3 : group ? 6 : 5);
   productContext = { productSku: products.length === 1 &&
     (response.meta?.total ?? products.length) === 1 ? products[0].sku : null };
   productContext.shoppingProduct = productContext.productSku ? products[0].name : '';
@@ -181,12 +185,13 @@ else if (['product', 'category', 'catalog'].includes(context.intent)) {
   }
   else {
     reply = (products.length === 1 ? '¡Encontré esta opción! 🐾\n' : '¡Estas son algunas opciones! 🐾\n') + products.slice(0, limit).map(p => p.available ? `• ${p.name} cuesta ${p.price} y hay ${p.stock} ${p.stock === 1 ? 'unidad disponible' : 'unidades disponibles'}.` : `• ${p.name}: sin existencias registradas. Su precio es ${p.price}.`).join('\n');
+    if (group === 'antiparasitos') reply += '\nAntes de usarlos, confirme con nuestro equipo cuál corresponde según la especie, edad y peso.';
     if (context.intent === 'catalog') reply = 'Estos son algunos productos de la tienda y sus precios:\n' + reply;
     if (budget != null) reply = `Opciones disponibles de hasta S/ ${budget.toFixed(2)}, de ${descending ? 'mayor a menor' : 'menor a mayor'} precio:\n` + reply;
     else if (ranked) reply = 'Opciones disponibles de ' + (descending ? 'mayor a menor' : 'menor a mayor') + ' precio:\n' + reply;
-    if (products.length > limit || !ranked && (response.meta?.total || 0) > limit) reply += `\nPuede consultar el catálogo para ver más opciones.`;
+    if (products.length > limit || !ranked && !group && (response.meta?.total || 0) > limit) reply += `\nPuede consultar el catálogo para ver más opciones.`;
     if (ranked && response.meta?.total > response.meta?.page_size) reply += '\nOrdené los resultados de la primera página.';
-    if (context.shoppingCategory === 'alimentos' && !context.age && context.species && !context.catalogView) {
+    if (!group && context.shoppingCategory === 'alimentos' && !context.age && context.species && !context.catalogView) {
       refineBy = context.species === 'gato' ? 'cat-age' : 'dog-age';
       reply += context.species === 'gato' ? '\n¿Es gatito o adulto?' : '\n¿Es cachorro o adulto?';
     }
@@ -219,4 +224,5 @@ if (business && status === 200 && !['overview', 'assistant_ai', 'assistant_priva
   }
   if (url) links.push({ label: appointment ? 'Separar cita por WhatsApp' : 'Consultar por WhatsApp', url });
 }
+if (context.productGroup === 'otra_especie') reply = 'Por ahora los productos de la tienda son para perros y gatos. Para otra mascota, consúltenos por WhatsApp.';
 return [{ json: { status, facts, body: { reply, notFound: /^(?:No encontré|Por ahora no tenemos)/.test(reply), intent: context.intent, engine: context.engine, links, shoppingSpecies: ['shopping_advice', 'category'].includes(context.intent) ? context.species : '', shoppingCategory: context.shoppingCategory || '', shoppingBudget: context.shoppingBudget ?? null, refineBy, shoppingAge: context.age || '', ...productContext } } }];
