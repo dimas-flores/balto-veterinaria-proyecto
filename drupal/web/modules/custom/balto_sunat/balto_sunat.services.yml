@@ -1,0 +1,10 @@
+services:
+  balto_sunat.boleta:
+    class: Drupal\balto_sunat\Service\BoletaPrueba
+    arguments: ['@extension.list.module', '@logger.factory']
+
+  balto_sunat.order_subscriber:
+    class: Drupal\balto_sunat\EventSubscriber\OrderPlacedBoleta
+    arguments: ['@balto_sunat.boleta']
+    tags:
+      - { name: event_subscriber }

@@ -1,0 +1,7 @@
+name: BALTO Boleta electrónica (prueba SUNAT)
+type: module
+description: Genera una boleta electrónica de prueba por pedido y la envía al ambiente beta de SUNAT. No tiene validez tributaria.
+core_version_requirement: ^11
+package: BALTO
+dependencies:
+  - commerce:commerce_order

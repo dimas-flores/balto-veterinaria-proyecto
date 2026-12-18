@@ -43,6 +43,15 @@ final class ReceiptController extends ControllerBase {
     };
     $date = \Drupal::service('date.formatter')->format($commerce_order->getPlacedTime() ?: $commerce_order->getCreatedTime(), 'custom', 'd/m/Y H:i', 'America/Lima');
     $number = Html::escape((string) ($commerce_order->getOrderNumber() ?: $commerce_order->id()));
+    $sunat = (array) $commerce_order->getData('balto_sunat');
+    $sunat_html = '';
+    if (!empty($sunat['estado'])) {
+      $etiquetas = ['aceptada' => 'Aceptada por SUNAT (ambiente de pruebas)', 'observada' => 'Aceptada con observaciones (ambiente de pruebas)', 'rechazada' => 'Rechazada por SUNAT (ambiente de pruebas)', 'no_enviada' => 'No enviada: el ambiente de pruebas de SUNAT no respondió'];
+      $sunat_html = '<p><strong>Boleta electrónica de prueba:</strong> ' . Html::escape((string) ($sunat['documento'] ?? '')) . '<br><strong>Estado SUNAT beta:</strong> '
+        . Html::escape($etiquetas[$sunat['estado']] ?? (string) $sunat['estado']) . (($sunat['codigo'] ?? '') !== '' ? ' · código ' . Html::escape((string) $sunat['codigo']) : '')
+        . (!empty($sunat['mensaje']) ? '<br>' . Html::escape((string) $sunat['mensaje']) : '')
+        . (!empty($sunat['hash']) ? '<br><strong>Hash:</strong> ' . Html::escape((string) $sunat['hash']) : '') . '</p>';
+    }
 
     $html = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
       body{font-family:DejaVu Sans;font-size:11px;color:#1f2d24;margin:0}
@@ -55,10 +64,10 @@ final class ReceiptController extends ControllerBase {
       <h1>BALTO Veterinaria</h1><p class="sub">Medicina para tu mascota · Juliaca, Puno</p>
       <div class="aviso">COMPROBANTE DE DEMOSTRACIÓN · SIN VALIDEZ TRIBUTARIA</div>
       <p><strong>Referencia:</strong> DEMO-' . (int) $commerce_order->id() . '<br><strong>Pedido:</strong> ' . $number
-      . '<br><strong>Fecha:</strong> ' . $date . '<br><strong>Medio de pago:</strong> ' . $method . '<br><strong>Estado:</strong> ' . $state . '</p>
+      . '<br><strong>Fecha:</strong> ' . $date . '<br><strong>Medio de pago:</strong> ' . $method . '<br><strong>Estado:</strong> ' . $state . '</p>' . $sunat_html . '
       <table><thead><tr><th>Producto</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Importe</th></tr></thead><tbody>' . $rows . '</tbody></table>
       <p class="total">Total: ' . $money($commerce_order->getTotalPrice()) . '</p>
-      <p class="pie">Ejemplo académico. No es una boleta ni una factura electrónica emitida ante SUNAT y no acredita por sí solo un pago.</p>
+      <p class="pie">Ejemplo académico. ' . (empty($sunat['estado']) ? 'No es una boleta ni una factura electrónica emitida ante SUNAT' : 'La boleta se envió solo al ambiente de pruebas de SUNAT; no es un comprobante real') . ' y no acredita por sí solo un pago.</p>
     </body></html>';
 
     $options = new Options();

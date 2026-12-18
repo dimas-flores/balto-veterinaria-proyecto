@@ -71,6 +71,12 @@ final class OrderConfirmation extends CheckoutPaneBase {
       $price = $item->getTotalPrice();
       $receipt_rows[] = [$item->getTitle(), $item->getQuantity(), $price ? 'S/ ' . number_format((float) $price->getNumber(), 2) : ''];
     }
+    $sunat = (array) $this->order->getData('balto_sunat');
+    $etiquetas = ['aceptada' => 'Aceptada por SUNAT (ambiente de pruebas)', 'observada' => 'Aceptada con observaciones (ambiente de pruebas)', 'rechazada' => 'Rechazada por SUNAT (ambiente de pruebas)', 'no_enviada' => 'No enviada: SUNAT de pruebas no respondió'];
+    $sunat_info = empty($sunat['estado']) ? [] : [
+      '#type' => 'item', '#title' => $this->t('Boleta electrónica de prueba'),
+      'value' => ['#plain_text' => trim(($sunat['documento'] ?? '') . ' · ' . ($etiquetas[$sunat['estado']] ?? $sunat['estado']))],
+    ];
     $pane_form['demo_receipt'] = [
       '#type' => 'details', '#title' => $this->t('Ver comprobante de demostración'),
       'notice' => ['#markup' => '<h3>BALTO · Comprobante de demostración</h3><p><strong>SIN VALIDEZ TRIBUTARIA</strong></p><p>Ejemplo académico. No es una boleta ni una factura electrónica emitida ante SUNAT. Este documento no acredita por sí solo un pago.</p>'],
@@ -78,6 +84,7 @@ final class OrderConfirmation extends CheckoutPaneBase {
       'items' => ['#type' => 'table', '#header' => [$this->t('Producto'), $this->t('Cantidad'), $this->t('Importe')], '#rows' => $receipt_rows],
       'total' => ['#type' => 'item', '#title' => $this->t('Total del pedido'), 'value' => ['#plain_text' => $formatted_total]],
       'payment' => ['#type' => 'item', '#title' => $this->t('Estado'), 'value' => ['#plain_text' => $cancelled ? 'Cancelado' : ($simulated ? 'Demostración: pago ficticio' : ($this->order->isPaid() ? ($gateway_id === 'mercado_pago_test' ? 'Pago de prueba registrado' : 'Pago registrado') : 'Pendiente de pago'))]],
+      'sunat' => $sunat_info,
       'pdf' => ['#type' => 'link', '#title' => $this->t('Descargar PDF'), '#url' => Url::fromRoute('vet_api.receipt_pdf', ['commerce_order' => $this->order->id()]), '#attributes' => ['class' => ['button']]],
     ];
     if ($gateway_id === 'yape_coordinado' && !$this->order->isPaid() && preg_match('/^9\d{8}$/', $phone)) {
