@@ -179,7 +179,7 @@
             }
             guided.slots = slots;
             guided.step = 'slot';
-            add('assistant', 'Seleccione un turno disponible en la agenda de prueba.', [], '', '', [...slots.map(slot => slot.label), 'Cancelar'], 'slot');
+            add('assistant', 'Selecciona un turno disponible.', [], '', '', [...slots.map(slot => slot.label), 'Cancelar'], 'slot');
           } catch (_) {
             add('assistant', 'La agenda no está disponible en este momento. Puede preparar su solicitud por WhatsApp.');
             askStep('day');
@@ -346,7 +346,7 @@
           form.querySelector('button').disabled = true;
           widget.querySelectorAll('.chat-prompts button').forEach(b => { b.disabled = true; });
           try {
-            const url = new URL(drupalSettings.baltoChat?.webhookUrl);
+            const url = new URL(drupalSettings.baltoChat?.webhookUrl, window.location.origin);
             if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Configuración no válida');
             // Si el proveedor tarda, pasa a las reglas sin esperar todo el límite de n8n.
             // Si falla, los reintentos usan las reglas y los datos de la tienda.

@@ -3,12 +3,13 @@ const fallback = $('¿Qué pregunta el cliente?').first().json;
 let context = {...fallback, engine: 'rules'};
 // Una clasificación clínica local incluye síntomas, urgencias y seguimientos.
 // La IA no debe reemplazarla por una búsqueda comercial.
-if (fallback.status === 200 && fallback.intent !== 'clinical') {
+if (fallback.status === 200 && !['clinical', 'complaint'].includes(fallback.intent)) {
   try {
     const response = $input.first().json;
     if (response.candidates?.[0]?.finishReason !== 'STOP') throw new Error('Respuesta incompleta');
     const value = JSON.parse(response.candidates[0].content.parts.map(p => p.text || '').join(''));
     const intents = ['product','catalog','category','categories','services','schedule','payments','service_prices','overview','identity','capabilities','appointment','delivery','purchase','shopping_advice','promotions','greeting','clinical','unknown','pet_care','off_topic','assistant_ai','assistant_limits','assistant_privacy','assistant_creator'];
+    intents.push('complaint');
     if (!intents.includes(value.intent) || typeof value.q !== 'string' || value.q.length > 100) throw new Error('Formato no válido');
     const q = value.q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, ' ').replace(/\b\d+(?:[.,]\d+)?\s*(?:kilogramos?|kilos?|kg|gramos?|gr|g|ml|litros?|l)\b/g, ' ').replace(/\bde\b/g, ' ').replace(/\s+/g, ' ').trim();
     if (value.intent === 'product' && !q) throw new Error('Falta producto');
@@ -22,6 +23,11 @@ if (fallback.status === 200 && fallback.intent !== 'clinical') {
       asksCapabilities, q, text: fallback.text + ' ' + q, engine: 'gemini',
     };
   } catch { /* Timeout, cuota o JSON inválido: conservar reglas existentes. */ }
+}
+// Programar una visita es una solicitud de cita; preguntar sus horarios no lo es.
+if (context.intent === 'schedule' && /\b(?:programar|organizar|coordinar|agendar|reservar|separar)\b/.test(fallback.text)
+    && /\b(?:visita|consulta|turno|cita)\b/.test(fallback.text)) {
+  context = {...context, intent: 'appointment', q: ''};
 }
 if (context.intent === 'product' && context.q === fallback.q) {
   try {

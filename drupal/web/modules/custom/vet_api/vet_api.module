@@ -9,7 +9,7 @@
 function vet_api_theme(): array {
   return [
     'vet_home' => ['variables' => ['business' => [], 'services' => [], 'clinic_gallery' => [], 'featured' => []]],
-    'vet_catalog' => ['variables' => ['business' => [], 'products' => [], 'total' => 0, 'categories' => [], 'species_options' => [], 'sort_options' => [], 'filters' => [], 'pager' => []]],
+    'vet_catalog' => ['variables' => ['business' => [], 'products' => [], 'total' => 0, 'categories' => [], 'species_options' => [], 'sort_options' => [], 'filters' => [], 'suggestions' => [], 'pager' => []]],
   ];
 }
 
@@ -23,6 +23,24 @@ function vet_api_commerce_product_view(array &$build, \Drupal\commerce_product\E
   }
 }
 
+/** Añade la descarga al detalle del pedido, respetando su acceso privado. */
+function _vet_api_order_receipt_link(array &$build, \Drupal\commerce_order\Entity\OrderInterface $order): void {
+  $account = \Drupal::currentUser();
+  $access = \Drupal\vet_api\Controller\ReceiptController::create(\Drupal::getContainer())->access($order, $account);
+  \Drupal\Core\Cache\CacheableMetadata::createFromObject($access)
+    ->addCacheContexts(['user.permissions'])->applyTo($build);
+  if (!$access->isAllowed()) {
+    return;
+  }
+  $build['balto_receipt_download'] = [
+    '#type' => 'link',
+    '#title' => t('Ver comprobante PDF'),
+    '#url' => \Drupal\Core\Url::fromRoute('vet_api.receipt_pdf', ['commerce_order' => $order->id()]),
+    '#attributes' => ['class' => ['button'], 'target' => '_blank', 'rel' => 'noopener'],
+    '#weight' => -50,
+  ];
+}
+
 /** Unifica la terminología de la tienda sin reemplazar el formulario Commerce. */
 function vet_api_form_commerce_order_item_add_to_cart_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state): void {
   if (isset($form['actions']['submit']) && empty($form['actions']['submit']['#disabled'])) {
@@ -32,6 +50,13 @@ function vet_api_form_commerce_order_item_add_to_cart_form_alter(array &$form, \
 
 /** Explica la coordinación del pedido y distingue la opción académica. */
 function vet_api_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, string $form_id): void {
+  if ($form_id === 'user_login_form') {
+    $form['balto_guest_purchase'] = [
+      '#type' => 'container', '#weight' => -100,
+      'message' => ['#markup' => '<p>' . t('Puedes comprar como invitado, sin crear una cuenta. Este acceso es para clientes que ya tienen una cuenta en BALTO.') . '</p>'],
+      'shop' => ['#type' => 'link', '#title' => t('Ir a la tienda'), '#url' => \Drupal\Core\Url::fromRoute('vet_api.catalog'), '#attributes' => ['class' => ['text-link']]],
+    ];
+  }
   $object = $form_state->getFormObject();
   $checkout = $object instanceof \Drupal\commerce_checkout\Plugin\Commerce\CheckoutFlow\CheckoutFlowInterface;
   $cart = FALSE;
@@ -40,12 +65,30 @@ function vet_api_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $
     $view = reset($args);
     $cart = $view instanceof \Drupal\views\ViewExecutable && in_array('commerce_cart_form', \Drupal\Component\Utility\Tags::explode($view->storage->get('tag')), TRUE);
   }
-  if ($checkout || $cart) {
+  if ($checkout) {
+    $step = $form['#step_id'] ?? 'order_information';
+    $position = ['order_information' => 0, 'review' => 1, 'payment' => 1, 'complete' => 2][$step] ?? 0;
+    $items = [];
+    foreach ([t('Tus datos'), t('Revisar y confirmar'), t('Pedido registrado')] as $index => $label) {
+      $items[] = ['#plain_text' => ($index + 1) . '. ' . $label, '#wrapper_attributes' => array_filter([
+        'class' => [$index === $position ? 'is-current' : ($index < $position ? 'is-complete' : 'is-pending')],
+        'aria-current' => $index === $position ? 'step' : NULL,
+      ])];
+    }
+    $form['vet_checkout_progress'] = ['#type' => 'container', '#weight' => -200,
+      '#attributes' => ['class' => ['checkout-progress'], 'role' => 'navigation', 'aria-label' => t('Progreso de la compra')],
+      'steps' => ['#theme' => 'item_list', '#list_type' => 'ol', '#items' => $items]];
+    if ($step === 'review') {
+      $form['balto_terms'] = ['#type' => 'checkbox', '#required' => TRUE, '#weight' => 90,
+        '#title' => t('He leído y acepto las <a href=":url" target="_blank" rel="noopener">condiciones de compra (abre otra pestaña)</a>.', [':url' => \Drupal\Core\Url::fromRoute('vet_api.purchase_terms')->toString()])];
+    }
+  }
+  if ($cart) {
     $form['vet_demo_notice'] = [
       '#type' => 'container', '#weight' => -100,
       '#attributes' => ['class' => ['checkout-demo-notice']],
-      'title' => ['#type' => 'html_tag', '#tag' => 'strong', '#value' => t('Retiro en BALTO · Pago al recoger o Yape coordinado')],
-      'description' => ['#type' => 'html_tag', '#tag' => 'p', '#value' => t('BALTO confirmará disponibilidad y total por WhatsApp antes del pago.')],
+      'title' => ['#type' => 'html_tag', '#tag' => 'strong', '#value' => t('Retiro en BALTO')],
+      'description' => ['#type' => 'html_tag', '#tag' => 'p', '#value' => t('Elige tu medio de pago al finalizar la compra. Para Yape coordinado o pago al recoger, confirma disponibilidad y retiro con BALTO por WhatsApp.')],
     ];
   }
   if ($cart) {
@@ -57,12 +100,34 @@ function vet_api_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $
     }
     if (isset($form['actions']['checkout'])) {
       $form['actions']['checkout']['#value'] = t('Finalizar compra');
+      $form['actions']['checkout']['#balto_checkout'] = TRUE;
+      $form['#validate'][] = '_vet_api_cart_confirmed_total_validate';
+    }
+  }
+}
+
+/** Even without JS, review recalculated totals before going to checkout. */
+function _vet_api_cart_confirmed_total_validate(array &$form, \Drupal\Core\Form\FormStateInterface $form_state): void {
+  if (empty($form_state->getTriggeringElement()['#balto_checkout'])) return;
+  foreach ($form_state->getValue('edit_quantity', []) as $index => $quantity) {
+    $previous = $form['edit_quantity'][$index]['#default_value'] ?? NULL;
+    if ($previous !== NULL && is_numeric($quantity) && (float) $quantity !== (float) $previous) {
+      $form_state->setErrorByName('edit_quantity', t('La cantidad cambió. Actualiza el carrito para revisar el nuevo total antes de finalizar la compra.'));
+      break;
     }
   }
 }
 
 /** Datos del pedido visibles solo después del control de acceso de Commerce. */
 function vet_api_commerce_order_view(array &$build, \Drupal\commerce_order\Entity\OrderInterface $order): void {
+  _vet_api_order_receipt_link($build, $order);
+  if ($order->getState()->getId() !== 'draft') {
+    $build['balto_progress'] = \Drupal\vet_api\Service\OrderProgress::build($order) + ['#weight' => -60];
+  }
+  if (\Drupal::currentUser()->hasPermission('access commerce administration pages') && $order->access('update') && $order->getState()->getWorkflow()->getId() === 'balto_pickup') {
+    $build['balto_manage_pickup'] = ['#type' => 'link', '#title' => t('Gestionar preparación y retiro'), '#url' => \Drupal\Core\Url::fromRoute('vet_api.order_progress', ['commerce_order' => $order->id()]), '#attributes' => ['class' => ['button']], '#weight' => -55];
+    $build['balto_customer_preview'] = ['#type' => 'link', '#title' => t('Ver como cliente'), '#url' => \Drupal\Core\Url::fromRoute('vet_api.order_preview', ['commerce_order' => $order->id()]), '#attributes' => ['class' => ['button'], 'target' => '_blank', 'rel' => 'noopener'], '#weight' => -54];
+  }
   if (in_array($order->get('payment_gateway')->target_id, ['pagar_al_recoger', 'yape_coordinado'], TRUE)) {
     $build['vet_manual'] = ['#type' => 'container', '#weight' => -100, '#cache' => ['max-age' => 0], '#attributes' => ['class' => ['checkout-demo-notice']],
       'status' => ['#type' => 'html_tag', '#tag' => 'strong', '#value' => $order->getState()->getId() === 'canceled' ? t('Pedido cancelado — no solicitar pagos') : ($order->isPaid() ? t('Pago registrado por BALTO') : t('Pago pendiente de verificación del establecimiento'))],
@@ -112,6 +177,7 @@ function vet_api_stock_adjustment_validate(array &$element, \Drupal\Core\Form\Fo
 
 /** Implements hook_page_attachments(). */
 function vet_api_page_attachments(array &$attachments): void {
+  \Drupal\vet_api\Service\ProductMetadata::attach($attachments);
   // El contacto también aparece en cabecera y pie: invalidar toda página cacheada.
   $attachments['#cache']['tags'][] = 'config:vet_api.business';
   $attachments['#cache']['tags'] = array_merge($attachments['#cache']['tags'], \Drupal::service('vet_api.clinic_gallery')->get()['cache_tags']);
@@ -122,6 +188,9 @@ function vet_api_page_attachments(array &$attachments): void {
 
 /** Identifica el medio en el pedido, conservando el historial de las demos previas. */
 function vet_api_commerce_order_presave(\Drupal\commerce_order\Entity\OrderInterface $order): void {
+  _vet_api_record_order_progress($order);
+  _vet_api_queue_guest_link($order);
+  _vet_api_queue_pickup_notice($order);
   $gateway = $order->get('payment_gateway')->target_id;
   if ($gateway && in_array($gateway, ['pago_simulado', 'pagar_al_recoger', 'yape_coordinado'], TRUE)) {
     $order->setData('vet_simulated', $gateway === 'pago_simulado');
@@ -158,4 +227,72 @@ function vet_api_open_graph(string $title, string $description, string $route): 
     $head[] = [['#tag' => 'meta', '#attributes' => ['property' => $property, 'content' => $content]], 'balto_' . str_replace(':', '_', $property)];
   }
   return $head;
+}
+
+/** Cola transaccional al entrar en «Listo para recoger»; guardar no duplica avisos. */
+function _vet_api_queue_pickup_notice(\Drupal\commerce_order\Entity\OrderInterface $order): void {
+  if ($order->isNew() || $order->getState()->getWorkflow()->getId() !== 'balto_pickup' || $order->getState()->getId() !== 'ready') return;
+  $original = $order->getOriginal();
+  if (!$original || $original->getState()->getId() === 'ready' || $order->getData('balto_ready_notice')) return;
+  $key = bin2hex(random_bytes(16));
+  $order->setData('balto_ready_notice', ['key' => $key, 'status' => 'queued', 'attempts' => 0, 'queued_at' => time()]);
+  \Drupal::queue('vet_pickup_notice')->createItem(['order_id' => (int) $order->id(), 'key' => $key]);
+}
+
+/** Texto simple para el transporte de correo configurado en Drupal. */
+function vet_api_mail(string $key, array &$message, array $params): void {
+  if (in_array($key, ['pickup_ready', 'guest_order'], TRUE)) {
+    $message['subject'] = $params['subject'];
+    $message['body'][] = $params['body'];
+  }
+}
+
+
+/** Fechas reales por estado; no se reconstruyen fechas históricas desconocidas. */
+function _vet_api_record_order_progress(\Drupal\commerce_order\Entity\OrderInterface $order): void {
+  $state = $order->getState()->getId();
+  if ($state === 'draft') return;
+  $original = $order->getOriginal();
+  if ($original && $original->getState()->getId() === $state) return;
+  $dates = (array) $order->getData('balto_progress_dates');
+  if (!isset($dates[$state])) $dates[$state] = \Drupal::time()->getCurrentTime();
+  $order->setData('balto_progress_dates', $dates);
+}
+
+/** Un único correo privado al confirmar una nueva compra como invitado. */
+function _vet_api_queue_guest_link(\Drupal\commerce_order\Entity\OrderInterface $order): void {
+  if ($order->isNew() || (int) $order->getCustomerId() !== 0 || $order->getState()->getId() === 'draft' || $order->getData('balto_guest_access')) return;
+  $original = $order->getOriginal();
+  if (!$original || $original->getState()->getId() !== 'draft') return;
+  $payload = \Drupal\vet_api\Service\GuestOrderAccess::issue($order);
+  \Drupal::queue('vet_guest_order_notice')->createItem($payload);
+}
+
+/** Registro de clientes: campo trampa y límite por IP contra robots. */
+function vet_api_form_user_register_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state): void {
+  $form['balto_website'] = [
+    '#type' => 'textfield',
+    '#title' => t('No rellenar este campo'),
+    '#required' => FALSE,
+    '#attributes' => ['autocomplete' => 'off', 'tabindex' => '-1'],
+    '#prefix' => '<div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true">',
+    '#suffix' => '</div>',
+    '#weight' => 1000,
+  ];
+  $form['#validate'] = array_merge(['vet_api_register_antibot_validate'], $form['#validate'] ?? []);
+}
+
+/** Rechaza robots (campo trampa lleno) y más de 8 intentos por hora desde la misma IP. */
+function vet_api_register_antibot_validate(array &$form, \Drupal\Core\Form\FormStateInterface $form_state): void {
+  $message = t('No pudimos crear la cuenta en este momento. Inténtalo más tarde o escríbenos por WhatsApp.');
+  if (trim((string) $form_state->getValue('balto_website')) !== '') {
+    $form_state->setErrorByName('', $message);
+    return;
+  }
+  $flood = \Drupal::flood();
+  if (!$flood->isAllowed('vet_api.register', 8, 3600)) {
+    $form_state->setErrorByName('', $message);
+    return;
+  }
+  $flood->register('vet_api.register', 3600);
 }

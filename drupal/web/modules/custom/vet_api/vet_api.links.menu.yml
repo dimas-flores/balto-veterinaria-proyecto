@@ -9,3 +9,9 @@ vet_api.appointment_agenda:
   title: 'Agenda de BALTO'
   route_name: vet_api.appointment_agenda
   parent: commerce.admin_commerce
+
+vet_api.my_orders:
+  title: 'Mis pedidos'
+  route_name: vet_api.my_orders
+  menu_name: account
+  weight: 5

@@ -1,0 +1,321 @@
+{
+  "Rayos X": {
+    "intro": [
+      "Las radiografías permiten observar estructuras internas, especialmente huesos y articulaciones, y también aportan información del tórax y el abdomen. Ayudan al veterinario a estudiar una lesión o un problema detectado durante la consulta.",
+      "La zona que se examina y las posiciones necesarias se eligen según el caso. Las imágenes se interpretan junto con los síntomas, la exploración y los antecedentes de tu mascota; no sustituyen esa evaluación."
+    ],
+    "points": [
+      "Permiten valorar huesos, articulaciones y otras estructuras internas.",
+      "Pueden complementar la consulta y el seguimiento de una lesión.",
+      "Los estudios anteriores ayudan a comparar cambios."
+    ],
+    "faq": [
+      {
+        "question": "¿Es lo mismo que una ecografía?",
+        "answer": "No. Son técnicas distintas que muestran información diferente. El veterinario decide cuál conviene o si necesita combinarlas."
+      },
+      {
+        "question": "¿Mi mascota necesitará sedación?",
+        "answer": "No es igual en todos los casos. El equipo valora su estado, el posicionamiento necesario y si puede permanecer quieta."
+      },
+      {
+        "question": "¿Qué consulto antes del estudio?",
+        "answer": "Indica la zona que deben revisar y si tienes una solicitud o imágenes anteriores. Confirma con BALTO cualquier preparación necesaria."
+      }
+    ],
+    "source": {
+      "label": "Manual de veterinaria MSD",
+      "url": "https://www.msdvetmanual.com/es/pruebas-y-procedimientos-de-laboratorio/diagnóstico-por-imagen/descripción-general-del-diagnóstico-por-imágenes-en-animales"
+    }
+  },
+  "Ecografía": {
+    "intro": [
+      "La ecografía utiliza ondas de sonido para formar imágenes en movimiento de estructuras internas. Aporta información sobre órganos y tejidos blandos y puede complementar lo que se observa en la consulta o en otros estudios.",
+      "La región que debe explorarse depende del motivo de atención. Para orientar la consulta, explica qué cambios has notado, desde cuándo ocurren y si tu mascota ya tiene análisis o estudios de imagen."
+    ],
+    "points": [
+      "Utiliza ultrasonido, no radiación de rayos X.",
+      "Ayuda a estudiar órganos y tejidos blandos.",
+      "La interpretación se relaciona con los antecedentes y la evaluación clínica."
+    ],
+    "faq": [
+      {
+        "question": "¿Reemplaza a una radiografía?",
+        "answer": "No necesariamente. Cada técnica aporta información distinta y pueden ser complementarias según lo que se necesite investigar."
+      },
+      {
+        "question": "¿Debe acudir en ayunas?",
+        "answer": "La preparación depende de la región y del estudio indicado. Solicita instrucciones al coordinar; no hay una preparación única para todas las ecografías."
+      },
+      {
+        "question": "¿Qué información envío al consultar?",
+        "answer": "Menciona qué estudio te han solicitado y su motivo. Si ya cuentas con una indicación veterinaria o resultados anteriores, coméntalo al equipo."
+      }
+    ],
+    "source": {
+      "label": "Manual de veterinaria Merck",
+      "url": "https://www.merckvetmanual.com/es-us/veterinary/temas-especiales-para-mascotas/pruebas-diagnósticas-y-estudios-de-imagen/diagnóstico-por-imagen"
+    }
+  },
+  "Laboratorio clínico": {
+    "intro": [
+      "Los análisis de laboratorio aportan información que no siempre puede obtenerse solo con la exploración física. Según la solicitud, se estudian muestras para apoyar el diagnóstico, valorar el estado de la mascota o seguir su evolución.",
+      "Un hemograma examina las células de la sangre, mientras que la bioquímica mide diferentes sustancias. Son estudios distintos: la elección y la interpretación dependen del problema que el veterinario quiere investigar."
+    ],
+    "points": [
+      "El análisis se elige según la evaluación y la solicitud veterinaria.",
+      "Los resultados se interpretan junto con los signos y antecedentes.",
+      "Los controles pueden ayudar a comparar la evolución de un caso."
+    ],
+    "faq": [
+      {
+        "question": "¿Un resultado alterado confirma una enfermedad?",
+        "answer": "No por sí solo. El veterinario relaciona los valores con la historia clínica, la exploración y, cuando corresponde, otros estudios."
+      },
+      {
+        "question": "¿Qué necesito confirmar antes de acudir?",
+        "answer": "Indica el nombre del análisis solicitado y consulta qué muestra se requiere, cómo debe obtenerse y si existe alguna preparación específica."
+      },
+      {
+        "question": "¿Cuándo estarán los resultados?",
+        "answer": "El plazo depende del análisis. Confirma con BALTO la disponibilidad, el tiempo de entrega y el modo de recibir el informe."
+      }
+    ],
+    "source": {
+      "label": "Manual de veterinaria MSD",
+      "url": "https://www.msdvetmanual.com/es/temas-especiales-para-mascotas/pruebas-diagnósticas-y-estudios-de-imagen/pruebas-médicas-veterinarias"
+    }
+  },
+  "Vacunación": {
+    "intro": [
+      "La vacunación ayuda al sistema inmunitario a proteger a la mascota frente a determinadas enfermedades infecciosas. El plan debe adaptarse a su especie, edad, antecedentes y riesgo de exposición; no todas necesitan el mismo calendario.",
+      "El carné permite revisar qué vacunas recibió y cuándo. Si falta información o no conoces su historial, comunícalo al equipo para que pueda valorar cómo continuar el plan preventivo."
+    ],
+    "points": [
+      "El calendario se adapta a cada mascota.",
+      "Los antecedentes ayudan a decidir qué vacunas corresponden.",
+      "Las dosis y los refuerzos deben coordinarse con el veterinario."
+    ],
+    "faq": [
+      {
+        "question": "¿Todas las mascotas reciben las mismas vacunas?",
+        "answer": "No. Hay vacunas esenciales y otras que se valoran según las circunstancias y el riesgo de exposición."
+      },
+      {
+        "question": "¿Qué pasa si no tengo su carné?",
+        "answer": "Indícalo al consultar y comparte los datos que recuerdes. El veterinario valorará el historial disponible antes de establecer un plan."
+      },
+      {
+        "question": "¿Puedo elegir una vacuna solo por su nombre?",
+        "answer": "Lo adecuado es revisar primero qué protección necesita tu mascota. Consulta al equipo qué vacuna corresponde y cómo continuar su calendario."
+      }
+    ],
+    "source": {
+      "label": "Manual de veterinaria MSD",
+      "url": "https://www.msdvetmanual.com/es/farmacología/vacunas-e-inmunoterapia/administración-de-vacunas-en-animales"
+    }
+  },
+  "Desparasitación": {
+    "intro": [
+      "El control antiparasitario contempla parásitos internos y externos. La elección depende de la especie, la edad, el peso, el entorno y la exposición de la mascota; un mismo producto no cubre todas las situaciones.",
+      "El historial de productos utilizados ayuda a organizar el seguimiento. Comenta si convive con otros animales, sale al exterior o has observado cambios que te preocupan para que el veterinario valore el plan adecuado."
+    ],
+    "points": [
+      "El control de parásitos internos y externos puede ser diferente.",
+      "La frecuencia se ajusta al riesgo de cada mascota.",
+      "Conviene informar qué producto recibió y cuándo."
+    ],
+    "faq": [
+      {
+        "question": "¿Se repite siempre con la misma frecuencia?",
+        "answer": "No existe un intervalo único para todas las mascotas. El veterinario lo adapta a sus características y a su riesgo de exposición."
+      },
+      {
+        "question": "¿Un producto sirve para cualquier mascota?",
+        "answer": "No. Deben considerarse la especie y las características del animal. Consulta cuál corresponde antes de elegirlo."
+      },
+      {
+        "question": "¿Qué información llevo a la consulta?",
+        "answer": "Comparte el peso si lo conoces, los productos usados, la fecha de la última aplicación y cómo es su contacto con otros animales."
+      }
+    ],
+    "source": {
+      "label": "Guía ESCCAP de control parasitario",
+      "url": "https://www.esccap.es/wp-content/uploads/2020/10/guia1_2020.pdf"
+    }
+  },
+  "Cirugías de esterilización": {
+    "intro": [
+      "La esterilización es una intervención para evitar la reproducción. La decisión sobre el procedimiento y el momento de realizarlo debe valorar las características de cada mascota, su estado de salud y los posibles beneficios y riesgos.",
+      "La consulta previa es el momento de aclarar dudas sobre la evaluación, la preparación y la recuperación. Confirma qué contempla el presupuesto y qué indicaciones debes seguir antes y después de la intervención."
+    ],
+    "points": [
+      "El momento de la intervención se valora de forma individual.",
+      "La preparación debe confirmarse con el equipo veterinario.",
+      "El seguimiento y los cuidados posteriores forman parte de la conversación previa."
+    ],
+    "faq": [
+      {
+        "question": "¿Hay una edad igual para todos?",
+        "answer": "No. La especie, la raza, el tamaño y las circunstancias del animal influyen en la valoración. El momento se acuerda con el veterinario."
+      },
+      {
+        "question": "¿Qué debo confirmar al reservar?",
+        "answer": "Pregunta por la evaluación previa, los estudios que podrían solicitarse, las instrucciones de preparación y qué conceptos incluye el importe."
+      },
+      {
+        "question": "¿Cuándo puede volver a casa?",
+        "answer": "El alta y las indicaciones dependen de su evolución. Solicita al equipo información sobre el seguimiento y los controles que correspondan."
+      }
+    ],
+    "source": {
+      "label": "American Veterinary Medical Association",
+      "url": "https://avma.org/public/PetCare/Pages/spay-neuter.aspx"
+    }
+  },
+  "Cirugías traumatológicas": {
+    "intro": [
+      "La atención traumatológica estudia lesiones que afectan a huesos, articulaciones y movilidad. La exploración y las imágenes ayudan a definir el tipo de lesión y a valorar qué tratamiento necesita cada paciente.",
+      "No todas las lesiones se resuelven de la misma manera. La decisión depende de su localización, sus características y el estado del animal. La recuperación también requiere una valoración y un seguimiento individual."
+    ],
+    "points": [
+      "Las imágenes ayudan a conocer las características de la lesión.",
+      "El tratamiento se decide según el paciente y el problema detectado.",
+      "La evolución se valora mediante controles indicados por el veterinario."
+    ],
+    "faq": [
+      {
+        "question": "¿Toda lesión necesita cirugía?",
+        "answer": "No necesariamente. El tratamiento depende del tipo de lesión y de la valoración veterinaria; algunas requieren cirugía y otras se manejan de otra forma."
+      },
+      {
+        "question": "¿Por qué solicitan radiografías?",
+        "answer": "Ayudan a describir la lesión ósea y a planificar el tratamiento. También pueden utilizarse para controlar cómo evoluciona."
+      },
+      {
+        "question": "¿Cuánto tarda la recuperación?",
+        "answer": "No hay un plazo único. Consulta qué seguimiento necesitará tu mascota y qué factores pueden influir en su recuperación."
+      }
+    ],
+    "source": {
+      "label": "Manual de veterinaria MSD",
+      "url": "https://www.msdvetmanual.com/es/sistema-musculoesquelético/osteopatías-en-pequeños-animales/fracturas-óseas-en-perros-y-gatos"
+    }
+  },
+  "Curaciones y tratamientos": {
+    "intro": [
+      "Una herida necesita valorarse por su localización, profundidad y estado de los tejidos. La evaluación permite decidir cómo atenderla y si necesita limpieza, protección, cierre u otras medidas indicadas por el veterinario.",
+      "Las curaciones pueden requerir más de una visita. Informa cómo ocurrió la lesión, cuándo la notaste y qué se ha aplicado previamente. Esos antecedentes ayudan a orientar la atención y los controles."
+    ],
+    "points": [
+      "El aspecto externo no siempre refleja toda la lesión.",
+      "El manejo se adapta al estado y a la ubicación de la herida.",
+      "Los controles permiten revisar la evolución del tejido."
+    ],
+    "faq": [
+      {
+        "question": "¿Todas las heridas se cierran con puntos?",
+        "answer": "No. El cierre depende de la ubicación y del estado de la herida. Algunas necesitan un manejo distinto antes de poder cerrarse."
+      },
+      {
+        "question": "¿Puede necesitar más de una curación?",
+        "answer": "Sí. La frecuencia y el número de controles dependen de la evolución y de las indicaciones del veterinario."
+      },
+      {
+        "question": "¿Qué debo contar al equipo?",
+        "answer": "Explica cuándo ocurrió, qué pudo causarla y qué productos o medicamentos se utilizaron. Lleva informes de una atención previa si los tienes."
+      }
+    ],
+    "source": {
+      "label": "VCA Animal Hospitals",
+      "url": "https://vcahospitals.com/know-your-pet/cuidado-de-heridas-abiertas-en-perros"
+    }
+  },
+  "Oftalmología": {
+    "intro": [
+      "La evaluación oftalmológica revisa los ojos y sus estructuras para investigar molestias o cambios en la visión. Los antecedentes, la exploración y los hallazgos orientan qué estudios pueden ser necesarios en cada caso.",
+      "Si tu mascota ya recibió atención, lleva los informes y los nombres de los productos utilizados. Explica desde cuándo notas el cambio y si afecta a uno o a ambos ojos."
+    ],
+    "points": [
+      "La evaluación comienza con los antecedentes y la exploración ocular.",
+      "Las pruebas complementarias dependen de lo que se encuentre.",
+      "Los tratamientos o lesiones anteriores son información importante."
+    ],
+    "faq": [
+      {
+        "question": "¿Todas las consultas necesitan las mismas pruebas?",
+        "answer": "No. El examen y el motivo de consulta determinan si hacen falta estudios adicionales y cuáles serían apropiados."
+      },
+      {
+        "question": "¿Qué datos ayudan a orientar la consulta?",
+        "answer": "Indica si has observado secreción, enrojecimiento, dificultad para abrir el ojo o cambios en la visión, y desde cuándo ocurren."
+      },
+      {
+        "question": "¿Qué llevo si ya fue atendida?",
+        "answer": "Comparte informes anteriores, antecedentes de lesiones y los nombres de los medicamentos o gotas que haya recibido."
+      }
+    ],
+    "source": {
+      "label": "Manual de veterinaria MSD",
+      "url": "https://www.msdvetmanual.com/es/propietarios-de-perros/trastornos-oculares-de-los-perros/estructura-y-función-del-ojo-en-los-perros"
+    }
+  },
+  "Peluquería y spa": {
+    "intro": [
+      "El baño y el cuidado del pelaje se adaptan al tipo de pelo, al tamaño de la mascota y al servicio acordado. El cepillado ayuda a retirar pelo suelto y a reducir la formación de enredos.",
+      "Antes de coordinar, explica si tiene nudos, sensibilidad de piel o dificultades durante el manejo. Acordar el resultado que buscas permite consultar qué tareas contempla la atención y cuánto tiempo puede necesitar."
+    ],
+    "points": [
+      "El tipo de pelaje influye en el cuidado que necesita.",
+      "El servicio se acuerda según las características de la mascota.",
+      "Los problemas de piel deben comentarse antes de la atención."
+    ],
+    "faq": [
+      {
+        "question": "¿Qué incluye la atención?",
+        "answer": "Confirma con BALTO las tareas del servicio que quieres reservar. No todos los baños o cuidados del pelaje tienen el mismo alcance."
+      },
+      {
+        "question": "¿Cada cuánto necesita baño?",
+        "answer": "La frecuencia depende del pelaje, el estado de la piel y sus actividades. Consulta qué rutina resulta adecuada para tu mascota."
+      },
+      {
+        "question": "¿Qué debo avisar antes de llevarla?",
+        "answer": "Comenta si tiene sensibilidad de piel, productos indicados por su veterinario o alguna necesidad de manejo que deba conocer el equipo."
+      }
+    ],
+    "source": {
+      "label": "Manual de veterinaria MSD",
+      "url": "https://www.msdvetmanual.com/es/propietarios-de-perros/cuidado-de-rutina-del-perro/atención-médica-rutinaria-de-los-perros"
+    }
+  },
+  "Internamiento 24 horas": {
+    "intro": [
+      "El internamiento supone que la mascota permanezca en la clínica cuando su situación requiere atención y seguimiento que no se resuelven en una visita breve. La indicación y el tiempo de estancia dependen de la evaluación veterinaria.",
+      "Antes del ingreso, consulta el plan de atención, los conceptos incluidos y cómo comunicarte para conocer su evolución. Las condiciones de visita, las actualizaciones y los pasos para el alta deben acordarse directamente con BALTO."
+    ],
+    "points": [
+      "La estancia se determina según las necesidades del paciente.",
+      "El plan y el presupuesto deben aclararse al coordinar el ingreso.",
+      "Conviene acordar un contacto para recibir información sobre la evolución."
+    ],
+    "faq": [
+      {
+        "question": "¿La estancia dura siempre un día?",
+        "answer": "No. El tiempo de internamiento se confirma según el caso y puede revisarse de acuerdo con su evolución."
+      },
+      {
+        "question": "¿Cómo puedo conocer su evolución?",
+        "answer": "Al coordinar el ingreso, pregunta por el canal y el horario de comunicación con el equipo, así como por las condiciones de visita."
+      },
+      {
+        "question": "¿Qué información debo entregar?",
+        "answer": "Comparte antecedentes, informes, medicamentos que recibe y un número de contacto. Confirma con BALTO qué objetos o documentos debes llevar."
+      }
+    ],
+    "source": {
+      "label": "AAHA y AVMA: comunicación durante la atención",
+      "url": "https://www.aaha.org/wp-content/uploads/globalassets/02-guidelines/telehealth/2021-aaha-avma-telehealth-guidelines.pdf"
+    }
+  }
+}

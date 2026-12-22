@@ -1,4 +1,9 @@
 services:
+  vet_api.storefront_subscriber:
+    class: Drupal\vet_api\EventSubscriber\StorefrontSubscriber
+    tags:
+      - { name: event_subscriber }
+
   vet_api.business:
     class: Drupal\vet_api\Service\BusinessData
     arguments: ['@config.factory', '@entity_type.manager']
@@ -31,3 +36,8 @@ services:
   vet_api.clinic_gallery:
     class: Drupal\vet_api\Service\ClinicGallery
     arguments: ['@entity_type.manager', '@file_url_generator']
+
+  vet_api.pickup_guard:
+    class: Drupal\vet_api\Guard\PickupGuard
+    tags:
+      - { name: state_machine.guard, group: commerce_order }

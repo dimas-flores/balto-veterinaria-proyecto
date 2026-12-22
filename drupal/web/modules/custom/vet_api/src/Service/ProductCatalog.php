@@ -77,6 +77,45 @@ final class ProductCatalog {
     return ['products' => $rows, 'total' => $total, 'cache_tags' => array_unique($tags)];
   }
 
+  /** Corrige palabras cercanas, sin sustituir silenciosamente la búsqueda. */
+  public function suggestions(string $q, string $category, string $species, bool $onlyAvailable = FALSE): array {
+    $normalize = static fn(string $text): string => mb_strtolower(\Drupal::transliteration()->transliterate($text, 'es'));
+    $tokens = preg_split('/\s+/u', trim($q), -1, PREG_SPLIT_NO_EMPTY);
+    if (!$tokens || mb_strlen($q) > 100) return [];
+    $storage = $this->entityTypeManager->getStorage('commerce_product');
+    $query = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'vet_product')->condition('status', 1)->condition('variations.entity.status', 1);
+    if ($category !== '') $query->condition('field_category.target_id', $category);
+    if ($species !== '') $query->condition('field_species.value', $species);
+    $rows = []; $words = [];
+    foreach ($storage->loadMultiple($query->execute()) as $product) {
+      if (!$product->access('view') || !$product->getDefaultVariation()?->isPublished()) continue;
+      $row = $this->present($product);
+      if ($onlyAvailable && !$row['available']) continue;
+      $rows[] = $row;
+      foreach (preg_split('/[^\p{L}]+/u', $row['name'], -1, PREG_SPLIT_NO_EMPTY) as $word) {
+        $normal = $normalize($word);
+        if (strlen($normal) >= 3) $words[$normal] ??= $word;
+      }
+    }
+    $corrected = []; $changed = FALSE;
+    foreach ($tokens as $token) {
+      $normal = $normalize($token);
+      if (isset($words[$normal])) { $corrected[] = $words[$normal]; continue; }
+      if (strlen($normal) < 3 || !ctype_alpha($normal)) { $corrected[] = $token; continue; }
+      $best = NULL; $score = PHP_INT_MAX;
+      foreach ($words as $candidate => $label) {
+        $distance = levenshtein($normal, $candidate);
+        if ($distance <= 2 && $distance / max(strlen($normal), strlen($candidate)) <= 0.5 && $distance < $score) { $best = $label; $score = $distance; }
+      }
+      if ($best === NULL) return [];
+      $corrected[] = $best; $changed = TRUE;
+    }
+    if (!$changed) return [];
+    $suggestion = implode(' ', $corrected);
+    foreach ($rows as $row) if (self::matchesSearch($row, $suggestion)) return [$suggestion];
+    return [];
+  }
+
   /**
    * Destacados de la portada: los SKU preferidos que sigan publicados y con
    * existencias; si faltan, se completa con otros disponibles.
@@ -171,7 +210,7 @@ final class ProductCatalog {
       $species[$item['value']] = self::SPECIES[$item['value']] ?? $item['value'];
     }
     $stock = $variation ? $this->stock($variation) : 0;
-    return [
+    $row = [
       'id' => (string) $product->id(), 'name' => $product->label(),
       'sku' => $variation?->getSku() ?? '',
       'description' => trim(Html::decodeEntities(strip_tags($product->get('field_description')->value ?? ''))),
@@ -188,6 +227,7 @@ final class ProductCatalog {
       'category' => $category?->label() ?? '', 'species' => $species,
       'url' => $product->toUrl()->toString(),
     ];
+    return ProductDetails::enrich($product, $row);
   }
 
 }

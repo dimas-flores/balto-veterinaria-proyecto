@@ -84,9 +84,14 @@ final class CheckoutStockGuard {
     }
     catch (NeedsRedirectException $exception) {
       if (!$exception instanceof OffsitePaymentRedirect && $acquired && $order->getState()->getId() === 'draft') {
-        $order->unlock();
-        $order->set('checkout_step', 'order_information');
-        $order->save();
+        // El objeto en memoria puede conservar total_paid/balance de un pago
+        // que acaba de revertirse. No volver a guardar esos importes obsoletos.
+        $restored = $this->entityTypeManager->getStorage('commerce_order')->loadUnchanged($order->id());
+        if ($restored && $restored->getState()->getId() === 'draft') {
+          $restored->unlock();
+          $restored->set('checkout_step', 'order_information');
+          $restored->save();
+        }
       }
       throw $exception;
     }

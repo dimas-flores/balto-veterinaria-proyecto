@@ -1,20 +1,56 @@
-<article{{ attributes.addClass('service-detail') }}>
-  <p class="eyebrow">Servicios veterinarios</p>
-  <div class="service-detail-grid">
-    <section>
-      <h2>Qué incluye</h2>
-      <p>{{ service_includes }}</p>
-    </section>
-    <section>
-      <h2>Qué debe traer</h2>
-      <p>{{ service_to_bring }}</p>
-    </section>
-    <section>
-      <h2>Cuánto dura</h2>
-      <p>{{ service_duration }}</p>
-    </section>
+<article{{ attributes.addClass('service-detail', 'service-detail-enhanced') }}>
+  <div class="service-detail-hero">
+    <div class="service-detail-intro">
+      {% if service_editorial.intro %}
+        {% for paragraph in service_editorial.intro %}<p class="{{ loop.first ? 'service-detail-lead' : 'service-detail-description' }}">{{ paragraph }}</p>{% endfor %}
+      {% else %}
+        <p class="service-detail-lead">{{ service_includes }}</p>
+        {% if service_description and service_description != service_includes %}<p class="service-detail-description">{{ service_description }}</p>{% endif %}
+      {% endif %}
+      <div class="service-detail-actions">
+        {% if service_appointment_url %}<a class="button service-appointment" href="{{ service_appointment_url }}" target="_blank" rel="noopener noreferrer">{% include '@vet_theme/templates/icon.html.twig' with {icon: 'whatsapp'} only %}Consultar este servicio</a>{% endif %}
+        <a class="text-link" href="{{ path('<front>') }}#servicios">Ver todos los servicios</a>
+      </div>
+      <p class="service-detail-booking-note">Consulta con BALTO la disponibilidad y el importe antes de tu visita.</p>
+    </div>
+    {% if service_photo_url %}<figure class="service-detail-photo"><img src="{{ service_photo_url }}" width="700" height="560" alt="" fetchpriority="high" decoding="async" /></figure>{% endif %}
   </div>
-  {% if service_appointment_url %}
-    <a class="button service-appointment" href="{{ service_appointment_url }}" target="_blank" rel="noopener noreferrer">Separar cita por WhatsApp</a>
+
+  {% if service_editorial.points %}
+  <section class="service-key-information" aria-labelledby="service-key-title">
+    <h2 id="service-key-title">Qué conviene saber</h2>
+    <ul>{% for point in service_editorial.points %}<li>{{ point }}</li>{% endfor %}</ul>
+  </section>
   {% endif %}
+
+  <section class="service-practical" aria-labelledby="service-practical-title">
+    <h2 id="service-practical-title">Para tu visita</h2>
+    <dl class="service-practical-list">
+      <div><dt>{% include '@vet_theme/templates/icon.html.twig' with {icon: 'bag'} only %}Qué debes traer</dt><dd>{{ service_to_bring }}</dd></div>
+      <div><dt>{% include '@vet_theme/templates/icon.html.twig' with {icon: 'clock'} only %}Duración</dt><dd>{{ service_duration }}</dd></div>
+    </dl>
+  </section>
+
+  {% if service_editorial.faq %}
+  <section class="service-faq" aria-labelledby="service-faq-title">
+    <h2 id="service-faq-title">Preguntas sobre {{ label|render|striptags|lower }}</h2>
+    {% for item in service_editorial.faq %}
+      <details><summary>{{ item.question }}</summary><p>{{ item.answer }}</p></details>
+    {% endfor %}
+    {% if service_editorial.source %}<p class="service-information-source">Información general: <a href="{{ service_editorial.source.url }}" target="_blank" rel="noopener noreferrer">{{ service_editorial.source.label }}</a>.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="service-booking" aria-labelledby="service-booking-title">
+    <div class="service-booking-heading"><h2 id="service-booking-title">Cómo coordinar tu visita</h2><p>Escríbenos por WhatsApp para consultar por este servicio.</p></div>
+    <ol class="service-booking-steps">
+      <li><strong>Cuéntanos qué necesitas</strong><p>Indica el servicio y el motivo de tu consulta.</p></li>
+      <li><strong>Consulta disponibilidad</strong><p>Confirma con el equipo la fecha, el horario y el importe.</p></li>
+      <li><strong>Prepara tu visita</strong><p>Pregunta si tu mascota necesita alguna preparación antes de acudir.</p></li>
+    </ol>
+    <div class="service-detail-actions">
+      {% if service_appointment_url %}<a class="button" href="{{ service_appointment_url }}" target="_blank" rel="noopener noreferrer">{% include '@vet_theme/templates/icon.html.twig' with {icon: 'whatsapp'} only %}Consultar disponibilidad</a>{% endif %}
+      {% if service_phone_url %}<a class="text-link" href="{{ service_phone_url }}">{% include '@vet_theme/templates/icon.html.twig' with {icon: 'phone'} only %}Llamar a BALTO</a>{% endif %}
+    </div>
+  </section>
 </article>

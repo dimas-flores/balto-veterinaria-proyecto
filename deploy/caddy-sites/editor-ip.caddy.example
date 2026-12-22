@@ -1,5 +1,11 @@
 https://{$BALTO_EDITOR_IP} {
-	tls internal
+	# Requires Caddy >= 2.10.1. Keep default_sni set to this public IP
+	# in the main Caddyfile's global options for clients that omit SNI.
+	tls force_automate {
+		issuer acme {
+			profile shortlived
+		}
+	}
 	basic_auth {
 		balto REEMPLAZAR_POR_HASH_BCRYPT_DE_CADDY
 	}

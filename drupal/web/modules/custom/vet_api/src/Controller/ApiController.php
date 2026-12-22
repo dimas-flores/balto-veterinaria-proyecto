@@ -69,6 +69,52 @@ final class ApiController extends ControllerBase {
     return ApiSubscriber::response(['data' => $rows, 'meta' => ['total' => $total, 'page' => $page, 'page_size' => 50, 'catalog_is_example' => (bool) ($this->business->getBusiness()['catalog_is_example'] ?? TRUE)]]);
   }
 
+  /** Una consulta autenticada reúne los datos públicos que requiere el chat. */
+  public function chatData(Request $request): JsonResponse {
+    $intent = $this->parameter($request, 'intent', 40);
+    $q = $this->parameter($request, 'q');
+    $species = $this->parameter($request, 'species', 20);
+    $age = $this->parameter($request, 'age', 40);
+    $size = $this->parameter($request, 'size', 40);
+    $group = $this->parameter($request, 'group', 40);
+    $text = $this->parameter($request, 'category_text', 600);
+    $contact = json_decode($this->schedule()->getContent(), TRUE);
+    $path = '/api/vet/schedule';
+    $response = $contact;
+    if (in_array($intent, ['services', 'service_prices', 'overview'], TRUE)) {
+      $path = '/api/vet/services';
+      $response = json_decode($this->services()->getContent(), TRUE);
+    }
+    elseif ($intent === 'categories') {
+      $path = '/api/vet/categories';
+      $response = json_decode($this->categories()->getContent(), TRUE);
+    }
+    elseif (in_array($intent, ['product', 'category', 'catalog'], TRUE)) {
+      $filters = [];
+      if ($intent === 'product') {
+        $filters['q'] = $q;
+        if ($species !== '') $filters['species'] = $species;
+      }
+      elseif ($intent === 'category') {
+        foreach ($this->catalog->categories() as $id => $name) {
+          $name = strtolower(\Drupal::transliteration()->transliterate($name, 'es'));
+          foreach (preg_split('/[^a-z]+/', $name) as $word) {
+            if (strlen($word) > 4 && (str_contains($text, $word) || str_contains($text, rtrim($word, 's')))) {
+              $filters['category'] = (string) $id;
+              break 2;
+            }
+          }
+        }
+        $search = trim((($group !== '' || in_array($age, ['cachorro', 'gatito'], TRUE)) ? '' : $age) . ' ' . $size);
+        if ($search !== '') $filters['q'] = $search;
+        if ($species !== '') $filters['species'] = $species;
+      }
+      $path = '/api/vet/products' . ($filters ? '?' . http_build_query($filters, '', '&', PHP_QUERY_RFC3986) : '');
+      $response = json_decode($this->products(new Request($filters))->getContent(), TRUE);
+    }
+    return ApiSubscriber::response(['contact' => $contact, 'response' => $response, 'plan' => ['path' => $path, 'reuseProduct' => FALSE, 'alternative' => '']]);
+  }
+
   public function product(string $sku): JsonResponse {
     if (mb_strlen($sku) > 100) {
       throw new BadRequestHttpException();
@@ -96,10 +142,18 @@ final class ApiController extends ControllerBase {
 
   public function schedule(): JsonResponse {
     $data = $this->business->getBusiness();
+    $data['web_payment_methods'] = [];
+    foreach (['mercado_pago_test' => 'Mercado Pago de prueba (sin cobro real)', 'mercado_pago_live' => 'Mercado Pago', 'yape_coordinado' => 'Yape coordinado', 'pagar_al_recoger' => 'pago al recoger', 'pago_simulado' => 'pago simulado (sin cobro real)'] as $id => $label) {
+      $gateway = $this->entityTypeManager()->getStorage('commerce_payment_gateway')->load($id);
+      if (!$gateway?->status()) continue;
+      if ($id === 'mercado_pago_live' && getenv('BALTO_MERCADO_PAGO_ALLOW_LIVE') !== 'true') continue;
+      if ($id === 'mercado_pago_test' && (!getenv('BALTO_MERCADO_PAGO_TEST_TOKEN') || !getenv('BALTO_MERCADO_PAGO_TEST_BUYER_ID'))) continue;
+      $data['web_payment_methods'][] = $label;
+    }
     return ApiSubscriber::response(['data' => array_intersect_key($data, array_flip([
       'name', 'city', 'addresses', 'whatsapp', 'whatsapp_url', 'appointment_url', 'phone_url',
       'facebook_name', 'facebook_url', 'email', 'hospitalization', 'consultation_schedule',
-      'payment_methods', 'yape_number', 'service_pricing_note', 'schedule_is_example', 'map_url', 'maps_link',
+      'web_payment_methods', 'payment_methods', 'yape_number', 'service_pricing_note', 'schedule_is_example', 'map_url', 'maps_link',
     ]))]);
   }
 

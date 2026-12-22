@@ -98,3 +98,11 @@ commerce_checkout.commerce_checkout_flow.plugin.vet_checkout:
 commerce_checkout.commerce_checkout_pane.vet_customer:
   type: commerce_checkout_pane_configuration
   label: 'Datos para retiro en tienda'
+
+vet_api.order_access:
+  type: config_object
+  label: 'Acceso privado a pedidos de invitados'
+  mapping:
+    public_url:
+      type: uri
+      label: 'Dirección pública de la tienda'

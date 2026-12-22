@@ -1,0 +1,38 @@
+balto_pickup:
+  id: balto_pickup
+  group: commerce_order
+  label: 'BALTO: preparación y retiro'
+  states:
+    draft:
+      label: Borrador
+    validation:
+      label: Registrado
+    fulfillment:
+      label: En preparación
+    ready:
+      label: Listo para recoger
+    completed:
+      label: Entregado
+    canceled:
+      label: Cancelado
+  transitions:
+    place:
+      label: Registrar pedido
+      from: [draft]
+      to: validation
+    prepare:
+      label: Iniciar preparación
+      from: [validation]
+      to: fulfillment
+    ready:
+      label: Marcar listo para recoger
+      from: [fulfillment]
+      to: ready
+    fulfill:
+      label: Confirmar entrega
+      from: [ready]
+      to: completed
+    cancel:
+      label: Cancelar pedido
+      from: [draft, validation, fulfillment, ready]
+      to: canceled

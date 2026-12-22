@@ -41,3 +41,9 @@ if (getenv('DRUPAL_REVERSE_PROXY') === '1') {
     \Symfony\Component\HttpFoundation\Request::HEADER_X_FORWARDED_PORT |
     \Symfony\Component\HttpFoundation\Request::HEADER_X_FORWARDED_PROTO;
 }
+
+// Acceso con Google: las credenciales viven solo en el entorno, nunca en la configuración exportada.
+if (getenv('BALTO_GOOGLE_CLIENT_ID') && getenv('BALTO_GOOGLE_CLIENT_SECRET')) {
+  $config['social_auth_google.settings']['client_id'] = getenv('BALTO_GOOGLE_CLIENT_ID');
+  $config['social_auth_google.settings']['client_secret'] = getenv('BALTO_GOOGLE_CLIENT_SECRET');
+}

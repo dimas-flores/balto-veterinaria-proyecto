@@ -1,0 +1,553 @@
+{
+  "id": "baltoBot",
+  "name": "BALTO · Administración por Telegram",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false,
+    "executionTimeout": 30
+  },
+  "tags": [],
+  "nodes": [
+    {
+      "id": "Mensaje de Telegram",
+      "name": "Mensaje de Telegram",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        650
+      ],
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "baltoTelegram",
+          "name": "BALTO Telegram"
+        }
+      },
+      "webhookId": "balto-bot-webhook"
+    },
+    {
+      "id": "Interpretar",
+      "name": "Interpretar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        650
+      ],
+      "parameters": {
+        "jsCode": "const event = $input.first().json;\nconst allowedChat = '__TELEGRAM_CHAT_ID__';\nif ((String(event.callback_query\n  ? (event.callback_query.message?.chat?.type === 'private'\n    && event.callback_query.from?.id === event.callback_query.message?.chat?.id\n    ? event.callback_query.from.id : '')\n  : (event.message?.chat?.id ?? ''))) !== allowedChat) return [];\nconst parsed = (() => {\nconst text = $input.first().json.message?.text;\nconst input = typeof text === 'string' && text.length <= 160 ? text.trim() : '';\nconst command = input.match(/^\\/([a-z_]+)(?:@\\w+)?(?:[^\\S\\r\\n]+([^\\r\\n]+))?$/i);\nconst stock = input.match(/^stock(?:[^\\S\\r\\n]+([^\\r\\n]+))?$/i);\nconst cmd = command ? command[1].toLowerCase() : stock ? 'stock' : 'ayuda';\nconst arg = (command?.[2] || stock?.[1] || '').trim().slice(0, 60);\nreturn [{ json: { cmd, arg } }];\n})();\nreturn [{json: {...event, ...parsed[0].json}}];"
+      }
+    },
+    {
+      "id": "Registrar pago en Drupal",
+      "name": "Registrar pago en Drupal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        470
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://drupal/api/balto/pedidos/' + $json.callback_query.data.split(':')[1] + '/confirmar-pago' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 8000,
+          "response": {
+            "response": {
+              "responseFormat": "json",
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "baltoPedidoSecret",
+          "name": "BALTO secreto de pedidos"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "Responder al botón",
+      "name": "Responder al botón",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        470
+      ],
+      "parameters": {
+        "resource": "callback",
+        "operation": "answerQuery",
+        "queryId": "={{ $('Mensaje de Telegram').first().json.callback_query.id }}",
+        "additionalFields": {
+          "text": "={{ (($('Mensaje de Telegram').first().json.callback_query?.data ?? '') === 'revisada') ? \"Marcada como revisada.\" : (['confirmed', 'already_paid'].includes($('Registrar pago en Drupal').first().json.status) ? 'Pago confirmado en la tienda.' : 'No se pudo confirmar. Revisa el pedido o vuelve a intentar.') }}"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "baltoTelegram",
+          "name": "BALTO Telegram"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "¿Guardado en Drupal?",
+      "name": "¿Guardado en Drupal?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1200,
+        470
+      ],
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ (($('Mensaje de Telegram').first().json.callback_query?.data ?? '') === 'revisada') ? 1 : ((['confirmed', 'already_paid'].includes($('Registrar pago en Drupal').first().json.status)) ? 0 : 2) }}"
+      }
+    },
+    {
+      "id": "Actualizar aviso de pedido",
+      "name": "Actualizar aviso de pedido",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        370
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "editMessageText",
+        "messageType": "message",
+        "chatId": "__TELEGRAM_CHAT_ID__",
+        "messageId": "={{ String($('Mensaje de Telegram').first().json.callback_query.message.message_id) }}",
+        "text": "={{ ($('Mensaje de Telegram').first().json.callback_query.message.text ?? '').replace(/^Pago: Yape[^\\n]*$/m, 'Medio: Yape').split('\\n\\n⏳ Pendiente de pago')[0] + '\\n\\n✅ Pago confirmado' }}",
+        "replyMarkup": "none",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "baltoTelegram",
+          "name": "BALTO Telegram"
+        }
+      }
+    },
+    {
+      "id": "Marcar como revisada",
+      "name": "Marcar como revisada",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        600
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "editMessageText",
+        "messageType": "message",
+        "chatId": "__TELEGRAM_CHAT_ID__",
+        "messageId": "={{ String($('Mensaje de Telegram').first().json.callback_query.message.message_id) }}",
+        "text": "={{ ($('Mensaje de Telegram').first().json.callback_query.message.text ?? '').split('\\n\\n✅ Revisada')[0] + '\\n\\n✅ Revisada' }}",
+        "replyMarkup": "none",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "baltoTelegram",
+          "name": "BALTO Telegram"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "Recibir pedido",
+      "name": "Recibir pedido",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "balto-pedido",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "baltoPedidoSecret",
+          "name": "BALTO secreto de pedidos"
+        }
+      },
+      "webhookId": "balto-pedido-webhook"
+    },
+    {
+      "id": "Avisar por Telegram",
+      "name": "Avisar por Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        100
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "__TELEGRAM_CHAT_ID__",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false
+        },
+        "replyMarkup": "={{ $json.canConfirm === true ? \"inlineKeyboard\" : \"none\" }}",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Confirmar pago",
+                    "additionalFields": {
+                      "callback_data": "={{ \"confirmar_pago:\" + $json.orderId }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "baltoTelegram",
+          "name": "BALTO Telegram"
+        }
+      }
+    },
+    {
+      "id": "Cada día",
+      "name": "Cada día",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        280
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "Leer productos",
+      "name": "Leer productos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        280
+      ],
+      "parameters": {
+        "url": "http://drupal/api/vet/products",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 8000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "page",
+                    "value": "={{ $pageCount }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.data.length < 50 }}",
+              "limitPagesFetched": true,
+              "maxRequests": 20
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "baltoDrupalApi",
+          "name": "BALTO API interna"
+        }
+      }
+    },
+    {
+      "id": "Elegir acción del dueño",
+      "name": "Elegir acción del dueño",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 4,
+        "output": "={{ (/^confirmar_pago:[1-9][0-9]{0,15}$/.test($json.callback_query?.data ?? '')) ? 0 : ((($json.callback_query?.data ?? '') === 'revisada') ? 1 : ([\"stock\", \"pedidos\"].includes($json.cmd) ? 2 : 3)) }}"
+      },
+      "position": [
+        480,
+        650
+      ]
+    },
+    {
+      "id": "Consultar tienda",
+      "name": "Consultar tienda",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        850
+      ],
+      "parameters": {
+        "url": "={{ $(\"Interpretar\").first().json.cmd === \"pedidos\" ? \"http://drupal/api/balto/pedidos\" : \"http://drupal/api/vet/products\" }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $('Interpretar').first().json.arg }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 8000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "page",
+                    "value": "={{ $pageCount }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $(\"Interpretar\").first().json.cmd !== \"stock\" || !Array.isArray($response.body.data) || $response.body.data.length < 50 }}",
+              "limitPagesFetched": true,
+              "maxRequests": 20
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "baltoAdminApi",
+          "name": "BALTO API administración"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "Preparar mensaje",
+      "name": "Preparar mensaje",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "if ($('Recibir pedido').isExecuted) {\nconst o = $input.first().json.body || {};\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nif (o.event === 'appointment_reserved') {\n  if (!/^[a-f0-9]{36}$/.test(o.reference ?? '') || typeof o.slot !== 'string' || o.slot.length > 40\n    || !['Perro', 'Gato', 'Otra mascota'].includes(o.species)\n    || !['Consulta general', 'Vacunación'].includes(o.reason)) return [];\n  const text = [\n    '📅 <b>Turno reservado en BALTO</b>',\n    '<b>Turno:</b> ' + esc(o.slot),\n    '<b>Mascota:</b> ' + esc(o.species),\n    '<b>Motivo:</b> ' + esc(o.reason),\n    '<b>Referencia:</b> <code>' + esc(o.reference) + '</code>',\n    'Pendiente de confirmación con el cliente por WhatsApp.',\n  ].join('\\n');\n  return [{json: {text, canConfirm: false}}];\n}\nconst items = Array.isArray(o.items) ? o.items.slice(0, 20) : [];\nconst lines = items.map(i => `• ${esc(i.quantity)} × ${esc(i.title)}`).join('\\n');\nconst title = o.event === 'paid' ? '💰 <b>Pago confirmado' : '🛒 <b>Pedido nuevo';\nconst method = o.payment_gateway === 'yape_coordinado' ? 'Yape' : o.payment_method;\nconst amount = Number(o.total);\nconst total = o.currency === 'PEN' && Number.isFinite(amount) ? `S/ ${amount.toFixed(2)}` : `${o.currency} ${o.total}`;\nconst text = `${title} #${esc(o.order_number)}</b>\\n\\n${lines}\\n\\n<b>Total:</b> ${esc(total)}\\n<b>Medio:</b> ${esc(method) || 'sin definir'}\\n<b>Cliente:</b> ${esc(o.email) || 'sin correo'}`;\nconst canConfirm = '__TELEGRAM_PAYMENT_BUTTON__' === 'enabled'\n  && o.event === 'placed' && o.payment_gateway === 'yape_coordinado'\n  && Number.isSafeInteger(o.order_id) && o.order_id > 0;\nreturn [{ json: { text: canConfirm ? text + '\\n\\n⏳ Pendiente de pago' : text, canConfirm, orderId: o.order_id } }];\n} else if ($('Interpretar').isExecuted) {\n// Un solo formateador: el comando elegido decide qué respuesta armar.\nconst cmd = $('Interpretar').first().json.cmd;\nconst formats = {\n  stock: () => {\n    if ($input.all().some(({json}) => json.error || !Array.isArray(json.data))) return [{ json: { text: 'No pude consultar la tienda, intenta en un minuto' } }];\n    const threshold = __STOCK_THRESHOLD__;\n    const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n    const arg = $('Interpretar').first().json.arg;\n    const rows = $input.all().flatMap(i => Array.isArray(i.json.data) ? i.json.data : []);\n    const show = p => `• ${esc(p.name)} (${esc(p.sku)}): ${p.stock <= 0 ? '<b>agotado</b>' : esc(p.stock) + ' u.'}`;\n    let text;\n    if (arg) {\n      text = rows.length ? `📦 <b>Stock de “${esc(arg)}”</b>\\n\\n` + rows.slice(0, 20).map(show).join('\\n') : `No encontré productos con “${esc(arg)}”.`;\n    } else {\n      const low = rows.filter(p => Number.isFinite(p.stock) && p.stock <= threshold).sort((a, b) => a.stock - b.stock);\n      text = low.length ? `📦 <b>Stock bajo</b> (umbral ${threshold})\\n\\n` + low.slice(0, 30).map(show).join('\\n') : `✅ Todo en orden: ningún producto con ${threshold} o menos unidades.`;\n    }\n    return [{ json: { text } }];\n  },\n  pedidos: () => {\n    if ($input.all().some(({json}) => json.error || !Array.isArray(json.data))) return [{ json: { text: 'No pude consultar la tienda, intenta en un minuto' } }];\n    const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n    const rows = Array.isArray($input.first().json.data) ? $input.first().json.data : [];\n    const text = rows.length ? '🧾 <b>Últimos pedidos</b>\\n\\n' + rows.map(o => `#${esc(o.order_number)} · ${esc(o.placed)}\\n${esc(o.currency)} ${esc(o.total)} · ${esc(o.items)} producto(s) · ${esc(o.state)}`).join('\\n\\n') : 'Todavía no hay pedidos.';\n    return [{ json: { text } }];\n  },\n  ayuda: () => {\n    return [{ json: { text: 'Comandos:\\n/stock — productos con poco stock\\n/stock texto — stock de un producto (nombre o SKU)\\n/pedidos — últimos 5 pedidos' } }];\n  },\n};\nreturn (formats[cmd] ?? formats.ayuda)();\n} else {\nconst threshold = __STOCK_THRESHOLD__;\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst rows = $input.all().flatMap(i => Array.isArray(i.json.data) ? i.json.data : []);\nconst low = rows.filter(p => Number.isFinite(p.stock) && p.stock <= threshold).sort((a, b) => a.stock - b.stock);\nif (!low.length) return [];\nconst lines = low.slice(0, 30).map(p => `• ${esc(p.name)} (${esc(p.sku)}): ${p.stock <= 0 ? '<b>agotado</b>' : p.stock + ' u.'}`).join('\\n');\nconst more = low.length > 30 ? `\\n… y ${low.length - 30} más` : '';\nreturn [{ json: { text: `📦 <b>Stock bajo</b> (${low.length} de ${rows.length} productos, umbral ${threshold})\\n\\n${lines}${more}` } }];\n}"
+      },
+      "position": [
+        960,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Mensaje de Telegram": {
+      "main": [
+        [
+          {
+            "node": "Interpretar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interpretar": {
+      "main": [
+        [
+          {
+            "node": "Elegir acción del dueño",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar pago en Drupal": {
+      "main": [
+        [
+          {
+            "node": "Responder al botón",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder al botón": {
+      "main": [
+        [
+          {
+            "node": "¿Guardado en Drupal?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Guardado en Drupal?": {
+      "main": [
+        [
+          {
+            "node": "Actualizar aviso de pedido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Marcar como revisada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Recibir pedido": {
+      "main": [
+        [
+          {
+            "node": "Preparar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada día": {
+      "main": [
+        [
+          {
+            "node": "Leer productos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer productos": {
+      "main": [
+        [
+          {
+            "node": "Preparar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir acción del dueño": {
+      "main": [
+        [
+          {
+            "node": "Registrar pago en Drupal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder al botón",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Consultar tienda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar tienda": {
+      "main": [
+        [
+          {
+            "node": "Preparar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar mensaje": {
+      "main": [
+        [
+          {
+            "node": "Avisar por Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

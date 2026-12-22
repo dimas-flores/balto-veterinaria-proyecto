@@ -1,0 +1,5 @@
+vet_api.my_orders:
+  title: 'Mis pedidos'
+  route_name: vet_api.my_orders
+  base_route: entity.user.canonical
+  weight: 10

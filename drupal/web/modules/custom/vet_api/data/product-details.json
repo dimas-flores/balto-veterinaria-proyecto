@@ -1,0 +1,30 @@
+{
+  "canbo-adulto-15kg": {
+    "brand": "Canbo",
+    "presentation": "15 kg",
+    "composition": "Ingredientes principales publicados: harina de cordero, maíz, trigo, arroz y grasa animal. La fórmula también incluye otras fuentes de proteína, vitaminas y minerales. Consulta la lista completa del fabricante y la etiqueta del envase.",
+    "source": "https://www.canbo.pe/perros/alimento-extruido-adultos-razas-medianas-y-grandes-bolsa-cordero/",
+    "photo": "canbo-cordero-official.png",
+    "width": 1000,
+    "height": 1200
+  },
+  "canbo-urinary-7kg": {
+    "brand": "Canbo",
+    "presentation": "7 kg",
+    "composition": "Ingredientes principales publicados: harina de pollo, arroz, maíz, grasa animal y/o aceite de pollo y trigo. Contiene otros ingredientes, vitaminas y minerales. Consulta la lista completa del fabricante y la etiqueta del envase.",
+    "source": "https://www.canbo.pe/gatos/alimento-extruido-urinary-health-gatos-adultos-de-1-7-anos-bolsa-formula-super-premium/",
+    "photo": "canbo-urinary-official.png",
+    "width": 1000,
+    "height": 1200
+  },
+  "drontal-puppy-20ml": {
+    "brand": "Drontal",
+    "presentation": "20 ml",
+    "composition": "Principios activos: febantel y pamoato de pirantel. La selección y administración del medicamento deben confirmarse con el equipo veterinario.",
+    "source": "https://assets.elanco.com/8e0bf1c2-1ae4-001f-9257-f2be3c683fb1/ec9cc88c-7986-43a6-b289-07a22f001668/Drontal.pdf",
+    "photo": "drontal-puppy-official.png",
+    "width": 584,
+    "height": 598,
+    "photo_source": "https://assets-us-01.kc-usercontent.com/8e0bf1c2-1ae4-001f-9257-f2be3c683fb1/8af264b1-2559-45ec-8e3c-c862c58ae0b3/Drontal%20Fichas%20T%C3%A9cnicas.pdf"
+  }
+}

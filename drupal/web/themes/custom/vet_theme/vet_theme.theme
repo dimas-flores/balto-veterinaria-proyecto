@@ -21,6 +21,34 @@ function vet_theme_preprocess_node(array &$variables): void {
     return;
   }
   $business = \Drupal::service('vet_api.business')->getBusiness();
+  $service_photos = [
+    'Curaciones y tratamientos' => 'svc-curaciones',
+    'Rayos X' => 'real-rayosx',
+    'Ecografía' => 'real-ecografia',
+    'Cirugías de esterilización' => 'real-cirugia',
+    'Laboratorio clínico' => 'svc-laboratorio',
+    'Internamiento 24 horas' => 'real-internamiento',
+    'Cirugías traumatológicas' => 'svc-trauma',
+    'Vacunación' => 'svc-vacunacion',
+    'Oftalmología' => 'svc-oftalmologia',
+    'Peluquería y spa' => 'svc-peluqueria',
+    'Desparasitación' => 'svc-desparasitacion',
+  ];
+  $photo = $service_photos[$node->label()] ?? NULL;
+  $theme_path = \Drupal::service('extension.list.theme')->getPath('vet_theme');
+  static $service_editorial = NULL;
+  if ($service_editorial === NULL) {
+    $content_path = DRUPAL_ROOT . '/' . $theme_path . '/data/service-content.es.json';
+    $service_editorial = is_readable($content_path)
+      ? (json_decode(file_get_contents($content_path), TRUE) ?: [])
+      : [];
+  }
+  $variables['service_editorial'] = $service_editorial[$node->label()] ?? [];
+  $variables['service_photo_url'] = $photo && is_file(DRUPAL_ROOT . '/' . $theme_path . '/images/' . $photo . '.webp')
+    ? base_path() . $theme_path . '/images/' . $photo . '.webp'
+    : NULL;
+  $variables['service_phone_url'] = $business['phone_url'] ?? '';
+  $variables['service_description'] = trim(strip_tags((string) ($node->get('body')->value ?? '')));
   $variables['service_includes'] = trim(strip_tags((string) ($node->get('body')->value ?? '')));
   $variables['service_to_bring'] = 'Traiga a su mascota y, si los tiene, resultados de exámenes, recetas o informes veterinarios anteriores.';
   $variables['service_duration'] = 'La duración depende de la evaluación y se confirma al coordinar la cita.';
@@ -40,12 +68,44 @@ function vet_theme_preprocess_node(array &$variables): void {
     $variables['service_to_bring'] = 'Traiga a su mascota con correa o transportadora e informe si tiene sensibilidad de piel o alguna necesidad especial.';
     $variables['service_duration'] = 'La duración varía según el tamaño, el pelaje y el servicio elegido; confírmela al reservar.';
   }
-  $variables['service_appointment_url'] = $business['appointment_url'] ?? '';
+  $variables['service_appointment_url'] = !empty($business['whatsapp_url'])
+    ? \Drupal\Core\Url::fromUri($business['whatsapp_url'], ['query' => ['text' => 'Hola, BALTO Veterinaria. Quisiera consultar disponibilidad para el servicio de ' . $node->label() . ' para mi mascota. ¿Pueden orientarme y confirmar un turno?']])->toString()
+    : ($business['appointment_url'] ?? '');
   $variables['#cache']['tags'][] = 'config:vet_api.business';
 }
 
 /** Implements hook_preprocess_page(). */
 function vet_theme_preprocess_page(array &$variables): void {
+  $variables['vet_compact_footer'] = in_array(\Drupal::routeMatch()->getRouteName(), ['commerce_cart.page', 'commerce_checkout.form', 'vet_api.my_orders', 'vet_api.order_preview', 'vet_api.guest_order', 'vet_api.guest_redeem'], TRUE);
+  // Toda el área de cuenta y acceso (login, registro, perfil, Google) usa el pie corto.
+  $account_route = (string) \Drupal::routeMatch()->getRouteName();
+  if (str_starts_with($account_route, 'user.') || str_starts_with($account_route, 'entity.user.') || str_starts_with($account_route, 'social_auth.')) {
+    $variables['vet_compact_footer'] = TRUE;
+  }
+  // Área de cuenta: panel con acciones y enlace para volver (el tema no tenía «Cerrar sesión»).
+  $variables['vet_account_panel'] = NULL;
+  $variables['vet_account_back'] = NULL;
+  $variables['vet_logout_url'] = '';
+  $variables['#cache']['contexts'][] = 'user';
+  $account = \Drupal::currentUser();
+  if ($account->isAuthenticated()) {
+    $uid = (int) $account->id();
+    $variables['vet_logout_url'] = \Drupal\Core\Url::fromRoute('user.logout.confirm')->toString();
+    $home = \Drupal\Core\Url::fromRoute('entity.user.canonical', ['user' => $uid])->toString();
+    if ($account_route === 'entity.user.canonical') {
+      $variables['vet_account_panel'] = [
+        'name' => $account->getDisplayName(),
+        'orders' => \Drupal\Core\Url::fromRoute('vet_api.my_orders')->toString(),
+        'edit' => \Drupal\Core\Url::fromRoute('entity.user.edit_form', ['user' => $uid])->toString(),
+        'shop' => \Drupal\Core\Url::fromRoute('vet_api.catalog')->toString(),
+        'admin' => $account->hasPermission('access administration pages') ? \Drupal\Core\Url::fromRoute('system.admin')->toString() : '',
+      ];
+    }
+    elseif (in_array($account_route, ['entity.user.edit_form', 'vet_api.my_orders', 'user.logout.confirm'], TRUE)) {
+      $variables['vet_account_back'] = $home;
+    }
+  }
+  $variables['#cache']['contexts'][] = 'route';
   $book_url = (string) \Drupal::config('vet_api.business')->get('complaints_book_url');
   $variables['vet_complaints_book_url'] = filter_var($book_url, FILTER_VALIDATE_URL) && parse_url($book_url, PHP_URL_SCHEME) === 'https' ? $book_url : '';
   $variables['vet_english'] = \Drupal::languageManager()->getCurrentLanguage()->getId() === 'en';
@@ -70,7 +130,18 @@ function vet_theme_preprocess_page(array &$variables): void {
   $variables['vet_year'] = date('Y');
   // Barra de contacto fija en móvil, salvo en carrito y checkout.
   $route = (string) \Drupal::routeMatch()->getRouteName();
-  $variables['show_action_bar'] = !str_starts_with($route, 'commerce_checkout.') && $route !== 'commerce_cart.page';
+  $variables['vet_show_chat'] = $route !== 'commerce_cart.page' && !str_starts_with($route, 'commerce_checkout.');
+  $variables['vet_storefront'] = in_array($route, ['vet_api.catalog', 'commerce_cart.page', 'entity.commerce_product.canonical'], TRUE) || str_starts_with($route, 'commerce_checkout.');
+  $variables['#cache']['contexts'][] = 'user.roles:authenticated';
+  $variables['show_action_bar'] = !str_starts_with($route, 'commerce_checkout.') && !str_starts_with($route, 'user.') && !in_array($route, ['commerce_cart.page', 'vet_api.order_preview', 'vet_api.my_orders', 'vet_api.guest_order', 'vet_api.guest_redeem'], TRUE);
+  $variables['mobile_product'] = NULL;
+  $product = \Drupal::routeMatch()->getParameter('commerce_product');
+  if ($product instanceof \Drupal\commerce_product\Entity\ProductInterface && $product->bundle() === 'vet_product') {
+    $variables['mobile_product'] = \Drupal::service('vet_api.catalog')->present($product);
+    $variables['#cache']['tags'] = array_merge($variables['#cache']['tags'] ?? [], $product->getCacheTags());
+    foreach ($product->getVariations() as $variation) $variables['#cache']['tags'] = array_merge($variables['#cache']['tags'], $variation->getCacheTags());
+  }
+  $variables['mobile_shop'] = $route === 'vet_api.catalog';
   $variables['is_home'] = $route === 'vet_api.home';
   $variables['#cache']['contexts'][] = 'route';
   $variables['cart_count'] = [
@@ -91,47 +162,28 @@ function vet_theme_preprocess_page(array &$variables): void {
  * esté activa y sus credenciales del entorno configurado sean válidas.
  */
 function _vet_theme_payment_methods(string $local_methods = ''): array {
-  $methods = [
-    [
-      'icon' => 'bag',
-      'label' => 'Pedidos web y pagos en tienda',
-      // Medios confirmados por el propietario en Datos del negocio.
-      'note' => 'En pedidos web, elige pagar al recoger o coordinar por Yape. Medios en el local: ' . (trim($local_methods) !== '' ? trim($local_methods) : 'consulta con BALTO') . '.',
-      'available' => TRUE,
-    ],
-    [
-      'icon' => 'phone',
-      'label' => 'PagoEfectivo (código CIP)',
-      'note' => 'Banca móvil, agentes o internet banking — próximamente vía Culqi.',
-      'available' => FALSE,
-    ],
+  $methods = [];
+  $definitions = [
+    'mercado_pago_live' => ['phone', 'Mercado Pago', 'Paga de forma segura en la pasarela de Mercado Pago.'],
+    'yape_coordinado' => ['phone', 'Yape coordinado', 'Confirma el importe con BALTO antes de pagar.'],
+    'pagar_al_recoger' => ['bag', 'Pago al recoger', 'Paga en el establecimiento cuando retires tu pedido.'],
   ];
-
-  $test_gateway = \Drupal::entityTypeManager()->getStorage('commerce_payment_gateway')->load('mercado_pago_test');
-  if ($test_gateway?->status()) {
-    $methods[0]['note'] .= ' Mercado Pago está disponible en modo de prueba.';
+  foreach ($definitions as $id => [$icon, $label, $note]) {
+    $gateway = \Drupal::entityTypeManager()->getStorage('commerce_payment_gateway')->load($id);
+    if (!$gateway?->status()) continue;
+    if ($id === 'mercado_pago_live' && getenv('BALTO_MERCADO_PAGO_ALLOW_LIVE') !== 'true') continue;
+    if ($id === 'mercado_pago_test' && (!getenv('BALTO_MERCADO_PAGO_TEST_TOKEN') || !getenv('BALTO_MERCADO_PAGO_TEST_BUYER_ID'))) continue;
+    $methods[] = ['icon' => $icon, 'label' => $label, 'note' => $note, 'available' => TRUE];
   }
-
-  if (\Drupal::hasService('balto_payments.orders') && \Drupal::hasService('entity_type.manager')) {
-    try {
-      // Se busca por ID de plugin, no por ID de configuración: el gateway
-      // puede llamarse distinto según cómo se haya creado (p. ej.
-      // "culqi_automatico" en scripts/prepare-automatic-payments.php).
-      $gateways = \Drupal::entityTypeManager()->getStorage('commerce_payment_gateway')->loadMultiple();
-      foreach ($gateways as $gateway) {
-        if ($gateway->getPluginId() !== 'balto_culqi_orders') {
-          continue;
-        }
-        if ($gateway->status()) {
-          \Drupal::service('balto_payments.orders')->credentials($gateway->getPlugin()->getMode());
-          $methods[1]['available'] = TRUE;
-          $methods[1]['note'] = 'Banca móvil, agentes o internet banking mediante código CIP — vía Culqi.';
-        }
-        break;
+  if (trim($local_methods) !== '') $methods[] = ['icon' => 'bag', 'label' => 'En el local', 'note' => trim($local_methods), 'available' => TRUE];
+  if (\Drupal::hasService('balto_payments.orders')) {
+    foreach (\Drupal::entityTypeManager()->getStorage('commerce_payment_gateway')->loadMultiple() as $gateway) {
+      if ($gateway->getPluginId() !== 'balto_culqi_orders' || !$gateway->status()) continue;
+      try {
+        \Drupal::service('balto_payments.orders')->credentials($gateway->getPlugin()->getMode());
+        $methods[] = ['icon' => 'phone', 'label' => 'PagoEfectivo · Culqi', 'note' => 'Pago mediante código CIP.', 'available' => TRUE];
       }
-    }
-    catch (\Throwable) {
-      // Sin credenciales válidas o pasarela desactivada: se mantiene "próximamente".
+      catch (\Throwable) {}
     }
   }
 
@@ -176,5 +228,55 @@ function _vet_theme_attach_cart_forms(array &$items): void {
         '#create_placeholder' => TRUE,
       ];
     }
+  }
+}
+
+
+/** Acceso a cuentas: recuperación visible y alta según la política del sitio. */
+function vet_theme_form_user_login_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state): void {
+  // El aviso de compra como invitado ya está en este bloque; se quita el duplicado de arriba.
+  unset($form['balto_guest_purchase']);
+  // «Continuar con Google» solo si el módulo está activo y las credenciales están en el entorno.
+  if (getenv('BALTO_GOOGLE_CLIENT_ID') && getenv('BALTO_GOOGLE_CLIENT_SECRET') && \Drupal::moduleHandler()->moduleExists('social_auth_google')) {
+    try {
+      $form['balto_google'] = ['#type' => 'container', '#weight' => 900, '#attributes' => ['class' => ['google-login']],
+        'link' => ['#weight' => 2, '#type' => 'link', '#title' => t('Continuar con Google'), '#url' => \Drupal\Core\Url::fromRoute('social_auth.network.redirect', ['network' => 'google']), '#attributes' => ['class' => ['button', 'google-login-button']]],
+        'note' => ['#weight' => 1, '#markup' => '<p class="google-login-note"><span>' . t('o') . '</span></p>'], '#weight' => 500,
+      ];
+    }
+    catch (\Throwable $e) {
+      // Sin ruta de Google, el formulario sigue funcionando con usuario y contraseña.
+    }
+  }
+  $form['balto_recover'] = ['#type' => 'container', '#weight' => 50, '#attributes' => ['class' => ['forgot-password']],
+    'link' => ['#type' => 'link', '#title' => t('¿Olvidaste tu contraseña?'), '#url' => \Drupal\Core\Url::fromRoute('user.pass')]];
+  $form['balto_account_help'] = ['#type' => 'container', '#weight' => 1000, '#attributes' => ['class' => ['account-help']]];
+  $form['balto_account_help']['title'] = ['#weight' => 1, '#type' => 'html_tag', '#tag' => 'h2', '#value' => t('¿Todavía no tienes cuenta?')];
+  $form['balto_account_help']['description'] = ['#weight' => 2, '#type' => 'html_tag', '#tag' => 'p', '#value' => t('Puedes comprar como invitado. Con una cuenta podrás consultar el historial, seguir tus pedidos y ver tus comprobantes.')];
+  $form['balto_account_help']['shop'] = ['#weight' => 4, '#type' => 'link', '#title' => t('Ir a la tienda'), '#url' => \Drupal\Core\Url::fromRoute('vet_api.catalog'), '#attributes' => ['class' => ['text-link']]];
+  if (\Drupal::config('user.settings')->get('register') !== 'admin_only') {
+    $form['balto_account_help']['register'] = ['#weight' => 3, '#type' => 'link', '#title' => t('Crear una cuenta'), '#url' => \Drupal\Core\Url::fromRoute('user.register'), '#attributes' => ['class' => ['button', 'button-outline']]];
+  }
+  else {
+    $business = \Drupal::service('vet_api.business')->getBusiness();
+    if (!empty($business['whatsapp_url'])) $form['balto_account_help']['request'] = ['#weight' => 3, '#type' => 'link', '#title' => t('Solicitar mi cuenta por WhatsApp'), '#url' => \Drupal\Core\Url::fromUri($business['whatsapp_url'], ['query' => ['text' => 'Hola, BALTO. Quisiera solicitar una cuenta para consultar mis pedidos y comprobantes.']]), '#attributes' => ['class' => ['text-link'], 'target' => '_blank', 'rel' => 'noopener']];
+  }
+}
+
+/** Registro de clientes: sin foto de perfil; solo correo y nombre de usuario. */
+function vet_theme_form_user_register_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state): void {
+  if (isset($form['user_picture'])) {
+    $form['user_picture']['#access'] = FALSE;
+  }
+  $form['actions']['submit']['#value'] = t('Crear mi cuenta');
+}
+
+/** Perfil de cliente: sin foto ni bloque técnico de proveedores sociales (solo el administrador lo ve). */
+function vet_theme_form_user_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state): void {
+  if (isset($form['user_picture'])) {
+    $form['user_picture']['#access'] = FALSE;
+  }
+  if (isset($form['social_auth']) && !\Drupal::currentUser()->hasPermission('administer social api authentication')) {
+    $form['social_auth']['#access'] = FALSE;
   }
 }

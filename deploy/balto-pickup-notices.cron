@@ -1,0 +1,3 @@
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+* * * * * root flock -n /run/lock/balto-pickup-notices.lock sh -c 'cd /opt/balto-veterinaria && docker compose exec -T -u www-data drupal drush queue:run vet_pickup_notice --time-limit=20; docker compose exec -T -u www-data drupal drush queue:run vet_guest_order_notice --time-limit=20' >/dev/null 2>&1

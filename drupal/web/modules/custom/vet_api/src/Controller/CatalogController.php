@@ -50,6 +50,7 @@ final class CatalogController extends ControllerBase {
       '#products' => $result['products'], '#total' => $result['total'],
       '#categories' => $categories, '#species_options' => ProductCatalog::SPECIES, '#sort_options' => ProductCatalog::SORTS,
       '#filters' => ['q' => $q, 'category' => $category, 'species' => $species, 'sort' => $sort, 'disponibles' => $available],
+      '#suggestions' => $result['total'] === 0 && $q !== '' ? $this->catalog->suggestions($q, $category, $species, $available === '1') : [],
       '#pager' => ['#type' => 'pager'],
       '#cache' => ['tags' => $result['cache_tags'], 'contexts' => ['url.query_args', 'user.permissions', 'languages:language_interface']],
     ];

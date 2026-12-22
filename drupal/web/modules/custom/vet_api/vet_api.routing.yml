@@ -6,6 +6,14 @@ vet_api.home:
   requirements:
     _permission: 'access content'
 
+vet_api.sitemap:
+  path: '/sitemap.xml'
+  defaults:
+    _controller: '\Drupal\vet_api\Controller\SitemapController::index'
+  requirements:
+    _access: 'TRUE'
+  methods: [GET]
+
 vet_api.business_settings:
   path: '/admin/config/balto/negocio'
   defaults:
@@ -130,6 +138,81 @@ vet_api.receipt_pdf:
   requirements:
     _custom_access: '\Drupal\vet_api\Controller\ReceiptController::access'
     commerce_order: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      commerce_order:
+        type: 'entity:commerce_order'
+
+vet_api.api_chat_data:
+  path: '/api/vet/chat-data'
+  defaults:
+    _controller: '\Drupal\vet_api\Controller\ApiController::chatData'
+  requirements:
+    _access: 'TRUE'
+  methods: [GET]
+  options:
+    no_cache: TRUE
+
+vet_api.order_progress:
+  path: '/admin/commerce/orders/{commerce_order}/preparacion'
+  defaults:
+    _form: '\Drupal\vet_api\Form\OrderProgressForm'
+    _title: 'Preparación y retiro'
+  requirements:
+    _permission: 'access commerce administration pages'
+    _entity_access: 'commerce_order.update'
+  options:
+    _admin_route: TRUE
+    parameters:
+      commerce_order:
+        type: 'entity:commerce_order'
+
+vet_api.my_orders:
+  path: '/mis-pedidos'
+  defaults:
+    _controller: '\Drupal\vet_api\Controller\OrderHistoryController::overview'
+    _title: 'Mis pedidos'
+  requirements:
+    _permission: 'view own commerce_order'
+    _user_is_logged_in: 'TRUE'
+
+vet_api.order_preview:
+  path: '/pedido/{commerce_order}/vista-previa'
+  defaults:
+    _controller: '\Drupal\vet_api\Controller\OrderPreviewController::preview'
+    _title: 'Vista previa del pedido'
+  requirements:
+    _permission: 'access commerce administration pages'
+    _entity_access: 'commerce_order.update'
+  options:
+    no_cache: TRUE
+    parameters:
+      commerce_order:
+        type: 'entity:commerce_order'
+
+vet_api.guest_redeem:
+  path: '/pedido/{commerce_order}/acceso/{token}'
+  defaults:
+    _controller: '\Drupal\vet_api\Controller\GuestOrderController::redeem'
+  requirements:
+    _custom_access: '\Drupal\vet_api\Service\GuestOrderAccess::tokenAccess'
+    token: '[A-Za-z0-9_-]{43}'
+  methods: [GET]
+  options:
+    no_cache: TRUE
+    parameters:
+      commerce_order:
+        type: 'entity:commerce_order'
+
+vet_api.guest_order:
+  path: '/pedido/{commerce_order}/seguimiento'
+  defaults:
+    _controller: '\Drupal\vet_api\Controller\GuestOrderController::view'
+    _title: 'Tu pedido'
+  requirements:
+    _custom_access: '\Drupal\vet_api\Service\GuestOrderAccess::sessionAccess'
+  methods: [GET]
   options:
     no_cache: TRUE
     parameters:

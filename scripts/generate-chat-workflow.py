@@ -31,10 +31,8 @@ def gemini(name, credential, label, *, content=None, prompt='gemini-prompt.txt',
             'temperature': 0, 'maxOutputTokens': max_tokens,
         },
     }, 1.2, credentials={'googlePalmApi': {'id': credential, 'name': label}}, onError=on_error, **execution_options)
-# Si una clave falla (cuota o saturación), la salida de error pasa a la siguiente: sin nodos de comprobación.
-gemini('Gemini principal', 'baltoGeminiApi', 'BALTO Gemini', on_error='continueErrorOutput', retryOnFail=True, maxTries=2, waitBetweenTries=1000)
-gemini('Gemini de respaldo', 'baltoGeminiApi2', 'BALTO Gemini 2', on_error='continueErrorOutput')
-gemini('Respaldo IA 3', 'baltoGeminiApi3', 'BALTO Gemini 3', on_error='continueErrorOutput')
+# Una sola IA; ante error se conservan las reglas locales.
+gemini('Gemini principal', 'baltoGeminiApi', 'BALTO Gemini')
 node('Revisar qué pide el cliente', 'code', {'jsCode': code('gemini-validate.js')}, 2)
 def http(name, url, *, timeout=8000):
     node(name, 'httpRequest', {'url': url, 'authentication': 'genericCredentialType', 'genericAuthType': 'httpHeaderAuth', 'options': {'timeout': timeout, 'response': {'response': {'responseFormat': 'json'}}}}, 4.2, credentials={'httpHeaderAuth': {'id': 'baltoDrupalApi', 'name': 'BALTO API interna'}}, onError='continueRegularOutput')
@@ -46,12 +44,9 @@ def condition(name, expression):
         'combinator': 'and',
     }, 'options': {}}, 2.2)
 
-condition('¿Hace falta Gemini?', '={{ $("¿Qué pregunta el cliente?").first().json.noAi !== true && ($("¿Qué pregunta el cliente?").first().json.intent === "unknown" || ($("Buscar producto inicial").isExecuted && Array.isArray($json.data) && $json.data.length === 0)) }}')
-http('Buscar producto inicial', "={{ 'http://drupal/api/vet/products?q=' + encodeURIComponent($json.q) + ($json.species ? '&species=' + encodeURIComponent($json.species) : '') }}", timeout=5000)
 node('Validar y dirigir', 'switch', {
-    'mode': 'expression',
-    'numberOutputs': 3,
-    'output': '={{ $json.status !== 200 ? 0 : ($json.intent === "product" && $json.q ? 1 : 2) }}',
+    'mode': 'expression', 'numberOutputs': 3,
+    'output': '={{ $json.status !== 200 ? 0 : ($json.noAi !== true && $json.intent === "unknown" ? 1 : 2) }}',
 }, 3.2)
 node('Consultar Drupal', 'executeWorkflow', {
     'source': 'database',
@@ -62,56 +57,24 @@ node('Consultar Drupal', 'executeWorkflow', {
 response_parameters = {'respondWith': 'json', 'responseBody': '={{ $json.body ?? {reply: $json.status === 403 ? "Este chat solo está habilitado desde la página de BALTO." : "Escribe un mensaje de entre 1 y 500 caracteres.", intent: "unknown", engine: "rules", links: []} }}', 'options': {'responseCode': '={{ $json.status }}', 'responseHeaders': {'entries': [{'name': 'Cache-Control', 'value': 'no-store'}, {'name': 'X-Content-Type-Options', 'value': 'nosniff'}]}}}
 node('Combinar respuestas', 'code', {'jsCode': code('combine.js')}, 2)
 node('Enviar respuesta', 'respondToWebhook', response_parameters, 1.4)
-# Después de responder al cliente, avisa al dueño de las preguntas que el chat no supo contestar.
-condition('¿Sin respuesta?', '={{ $json.body?.notFound === true || ($json.body?.intent === "unknown" && $json.body?.reply?.startsWith("No pude interpretar su consulta")) }}')
-node('Avisar pregunta sin respuesta', 'telegram', {
-    'resource': 'message', 'operation': 'sendMessage', 'chatId': '__TELEGRAM_CHAT_ID__',
-    'text': '={{ "❓ Pregunta sin respuesta en el chat:\n" + String($("Recibir chat").first().json.body?.message ?? "").slice(0, 200) }}',
-    'replyMarkup': 'inlineKeyboard',
-    'inlineKeyboard': {'rows': [{'row': {'buttons': [{'text': 'Marcar revisada', 'additionalFields': {'callback_data': 'revisada'}}]}}]},
-    'additionalFields': {'appendAttribution': False},
-}, 1.2, credentials={'telegramApi': {'id': 'baltoTelegram', 'name': 'BALTO Telegram'}}, onError='continueRegularOutput')
 def routes(*targets):
     return {'main': [[{'node': target, 'type': 'main', 'index': 0}] for target in targets]}
 
 main_path = [
-    'Recibir chat', '¿Qué pregunta el cliente?', 'Validar y dirigir', '¿Hace falta Gemini?', 'Revisar qué pide el cliente',
+    'Recibir chat', '¿Qué pregunta el cliente?', 'Validar y dirigir', 'Revisar qué pide el cliente',
     'Consultar Drupal', 'Combinar respuestas',
     'Enviar respuesta',
 ]
 connections = {source: routes(target) for source, target in zip(main_path, main_path[1:])}
 connections.update({
-    'Validar y dirigir': routes('Enviar respuesta', 'Buscar producto inicial', '¿Hace falta Gemini?'),
-    '¿Hace falta Gemini?': routes('Gemini principal', 'Revisar qué pide el cliente'),
-    'Gemini principal': routes('Revisar qué pide el cliente', 'Gemini de respaldo'),
-    'Gemini de respaldo': routes('Revisar qué pide el cliente', 'Respaldo IA 3'),
-    'Respaldo IA 3': routes('Revisar qué pide el cliente', 'Revisar qué pide el cliente'),
-    'Enviar respuesta': routes('¿Sin respuesta?'),
-    '¿Sin respuesta?': routes('Avisar pregunta sin respuesta'),
-    'Buscar producto inicial': routes('¿Hace falta Gemini?'),
+    'Validar y dirigir': routes('Enviar respuesta', 'Gemini principal', 'Revisar qué pide el cliente'),
+    'Gemini principal': routes('Revisar qué pide el cliente'),
 })
+positions = {name: [index * 220, 300] for index, name in enumerate(main_path)}
+positions['Gemini principal'] = [660, 70]
 
-positions = {name: [index * 155, 300] for index, name in enumerate(main_path)}
-positions.update({
-    'Gemini principal': [560, 15],
-    'Gemini de respaldo': [810, 465],
-    'Respaldo IA 3': [1190, 465],
-    'Buscar producto inicial': [535, 125],
-    '¿Sin respuesta?': [1240, 300],
-    'Avisar pregunta sin respuesta': [1395, 300],
-})
 for item in nodes:
     item['position'] = positions[item['name']]
-
-for name, title, description, x, y, width, color in [
-    ('Entrada', '1. Recibir y validar', 'El webhook recibe la consulta.', -40, -115, 350, 7),
-    ('Interpretación', '2. Entender la consulta', 'Reglas, Gemini y respaldo.', 325, -115, 435, 7),
-    ('Datos de Drupal', '3. Consultar y responder', 'Drupal aporta los datos.', 775, -115, 335, 7),
-]:
-    node(name, 'stickyNote', {
-        'content': f'## {title}\n{description}', 'width': width, 'height': 95, 'color': color,
-    })
-    nodes[-1]['position'] = [x, y]
 
 workflow = {'id': 'baltoChatbot', 'name': 'BALTO · Chatbot web', 'active': False, 'nodes': nodes, 'connections': connections, 'settings': {'executionOrder': 'v1', 'saveDataSuccessExecution': 'none', 'saveDataErrorExecution': 'none', 'saveManualExecutions': False, 'executionTimeout': 55}, 'tags': []}
 (ROOT/'n8n/workflows/chatbot.json').write_text(json.dumps(workflow, ensure_ascii=False, indent=2)+'\n')
@@ -121,10 +84,10 @@ nodes = []
 node('Recibir consulta', 'executeWorkflowTrigger', {'inputSource': 'passthrough'}, 1.1)
 http('Ver horarios y contacto', 'http://drupal/api/vet/schedule')
 condition('¿Pidió un tipo de producto?', '={{ $("Recibir consulta").first().json.intent === "category" }}')
-http('Leer categorías', 'http://drupal/api/vet/categories')
+http('Consultar categorías', 'http://drupal/api/vet/categories')
 node('Elegir qué buscar', 'code', {'jsCode': code('plan.js')}, 2)
 condition('¿Faltan datos?', '={{ $json.path !== "/api/vet/schedule" && !$json.reuseProduct }}')
-http('Buscar en la tienda', "={{ 'http://drupal' + $json.path }}")
+http('Consultar productos, precios y stock', "={{ 'http://drupal' + $json.path }}")
 node('Asistente BALTO · Preparar respuesta', 'code', {'jsCode': code('format.js')}, 2)
 
 condition('¿Redactar con Gemini?', '={{ $json.status === 200 && $("Recibir consulta").first().json.noAi !== true && $("Recibir consulta").first().json.urgent !== true && $("Recibir consulta").first().json.medicationConcern !== true && !["off_topic", "assistant_privacy", "acknowledgment", "delivery", "category", "catalog"].includes($json.body.intent) }}')
@@ -142,8 +105,7 @@ draft_message = """={{ (() => {
 gemini('Redactar con Gemini', 'baltoGeminiApi', 'BALTO Gemini',
        content=draft_message, prompt='gemini-redact.txt')
 # Gemini redacta como una persona con los datos de Drupal; si falla o inventa cifras se devuelve el texto de Drupal.
-node('Validar redacción principal', 'code', {'jsCode': code('gemini-redact.js')}, 2)
-node('Devolver respuesta', 'code', {'jsCode': 'return [{json: $json.resultado ?? $json}];'}, 2)
+node('Validar redacción principal', 'code', {'jsCode': 'const checked = (() => {\n' + code('gemini-redact.js') + '\n})();\nreturn checked.map(item => ({json: item.json.resultado ?? item.json}));'}, 2)
 
 data_path = [
     'Recibir consulta', 'Ver horarios y contacto', '¿Pidió un tipo de producto?',
@@ -151,20 +113,19 @@ data_path = [
 ]
 connections = {source: routes(target) for source, target in zip(data_path, data_path[1:])}
 connections.update({
-    '¿Pidió un tipo de producto?': routes('Leer categorías', 'Elegir qué buscar'),
-    'Leer categorías': routes('Elegir qué buscar'),
-    '¿Faltan datos?': routes('Buscar en la tienda', 'Asistente BALTO · Preparar respuesta'),
-    'Buscar en la tienda': routes('Asistente BALTO · Preparar respuesta'),
+    '¿Pidió un tipo de producto?': routes('Consultar categorías', 'Elegir qué buscar'),
+    'Consultar categorías': routes('Elegir qué buscar'),
+    '¿Faltan datos?': routes('Consultar productos, precios y stock', 'Asistente BALTO · Preparar respuesta'),
+    'Consultar productos, precios y stock': routes('Asistente BALTO · Preparar respuesta'),
     'Asistente BALTO · Preparar respuesta': routes('¿Redactar con Gemini?'),
-    '¿Redactar con Gemini?': routes('Redactar con Gemini', 'Devolver respuesta'),
+    '¿Redactar con Gemini?': {'main': [[{'node': 'Redactar con Gemini', 'type': 'main', 'index': 0}], []]},
     'Redactar con Gemini': routes('Validar redacción principal'),
-    'Validar redacción principal': routes('Devolver respuesta'),
 })
 positions = {name: [index * 220, 300] for index, name in enumerate(data_path)}
-positions.update({'Leer categorías': [550, 100], 'Buscar en la tienda': [990, 100],
+positions.update({'Consultar categorías': [550, 100], 'Consultar productos, precios y stock': [990, 100],
                   '¿Redactar con Gemini?': [1320, 300], 'Redactar con Gemini': [1510, 100],
                   'Validar redacción principal': [1730, 100],
-                  'Devolver respuesta': [2150, 300]})
+})
 for item in nodes:
     item['position'] = positions[item['name']]
 
@@ -175,21 +136,61 @@ data_workflow = {
 }
 (ROOT/'n8n/workflows/chat-datos.json').write_text(json.dumps(data_workflow, ensure_ascii=False, indent=2)+'\n')
 
+# Chat compacto: Drupal reúne las lecturas; n8n coordina y valida.
+import copy
+unified = copy.deepcopy(workflow)
+keep = {'Recibir chat', '¿Qué pregunta el cliente?', 'Validar y dirigir', 'Gemini principal', 'Revisar qué pide el cliente', 'Enviar respuesta'}
+unified['nodes'] = [item for item in unified['nodes'] if item['name'] in keep]
+request_node = copy.deepcopy(next(item for item in data_workflow['nodes'] if item['name'] == 'Ver horarios y contacto'))
+request_node.update(id='Consultar datos de Drupal', name='Consultar datos de Drupal')
+request_node['parameters']['url'] = "={{ 'http://drupal/api/vet/chat-data?' + Object.entries({intent: $json.intent, q: $json.q || '', species: $json.species || '', age: $json.age || '', size: $json.size || '', group: $json.productGroup || '', category_text: $json.shoppingCategory || $json.text || ''}).map(([k,v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v)).join('&') }}"
+unified['nodes'].append(request_node)
+prepared = copy.deepcopy(next(item for item in data_workflow['nodes'] if item['name'] == 'Asistente BALTO · Preparar respuesta'))
+prepared['parameters']['jsCode'] = code('prepare-compact.js').replace('__FORMAT_CODE__', code('format.js')).replace('__COMBINE_CODE__', code('combine.js'))
+unified['nodes'].append(prepared)
+for name in ['¿Redactar con Gemini?', 'Redactar con Gemini', 'Validar redacción principal']:
+    item = copy.deepcopy(next(item for item in data_workflow['nodes'] if item['name'] == name))
+    if name == '¿Redactar con Gemini?':
+        item['parameters']['conditions']['conditions'][0]['leftValue'] = '={{ $json.skipAi !== true }}'
+    elif name == 'Redactar con Gemini':
+        item['parameters']['messages']['values'][0]['content'] = draft_message.replace("$('Recibir consulta').first().json", "$('Asistente BALTO · Preparar respuesta').first().json.context")
+    else:
+        item['parameters']['jsCode'] = item['parameters']['jsCode'].replace("$('Recibir consulta').first().json", "base.context")
+    unified['nodes'].append(item)
+unified['connections'] = {
+    'Recibir chat': routes('¿Qué pregunta el cliente?'),
+    '¿Qué pregunta el cliente?': routes('Validar y dirigir'),
+    'Validar y dirigir': routes('Enviar respuesta', 'Gemini principal', 'Revisar qué pide el cliente'),
+    'Gemini principal': routes('Revisar qué pide el cliente'),
+    'Revisar qué pide el cliente': routes('Consultar datos de Drupal'),
+    'Consultar datos de Drupal': routes('Asistente BALTO · Preparar respuesta'),
+    'Asistente BALTO · Preparar respuesta': routes('¿Redactar con Gemini?'),
+    '¿Redactar con Gemini?': routes('Redactar con Gemini', 'Enviar respuesta'),
+    'Redactar con Gemini': routes('Validar redacción principal'),
+    'Validar redacción principal': routes('Enviar respuesta'),
+}
+spine = ['Recibir chat', '¿Qué pregunta el cliente?', 'Validar y dirigir', 'Revisar qué pide el cliente', 'Consultar datos de Drupal', 'Asistente BALTO · Preparar respuesta', '¿Redactar con Gemini?', 'Enviar respuesta']
+layout = {name: [index * 210, 300] for index, name in enumerate(spine)}
+layout.update({'Gemini principal': [525, 70], 'Redactar con Gemini': [1260, 70], 'Validar redacción principal': [1470, 70]})
+for item in unified['nodes']:
+    item['position'] = layout[item['name']]
+unified['settings']['executionTimeout'] = 90
+(ROOT/'n8n/workflows/chatbot.json').write_text(json.dumps(unified, ensure_ascii=False, indent=2)+'\n')
+
+
 
 nodes = []
 node('Recibir fallo de n8n', 'errorTrigger', {})
-node('Preparar aviso técnico', 'code', {'jsCode': code('workflow-error.js')}, 2)
 node('Avisar fallo por Telegram', 'telegram', {
     'resource': 'message', 'operation': 'sendMessage', 'chatId': '__TELEGRAM_CHAT_ID__',
-    'text': '={{ $json.text }}', 'additionalFields': {'appendAttribution': False},
+    'text': '={{ (() => {\n' + code('workflow-error.js') + '\n})()[0].json.text }}', 'additionalFields': {'appendAttribution': False},
 }, 1.2, credentials={'telegramApi': {'id': 'baltoTelegram', 'name': 'BALTO Telegram'}})
 for index, item in enumerate(nodes):
     item['position'] = [index * 245, 250]
 error_workflow = {
     **workflow, 'id': 'baltoErroresChat', 'name': 'BALTO · Avisos de errores del chatbot',
     'nodes': nodes, 'connections': {
-        'Recibir fallo de n8n': routes('Preparar aviso técnico'),
-        'Preparar aviso técnico': routes('Avisar fallo por Telegram'),
+        'Recibir fallo de n8n': routes('Avisar fallo por Telegram'),
     },
 }
 (ROOT/'n8n/workflows/chat-errores.json').write_text(json.dumps(error_workflow, ensure_ascii=False, indent=2)+'\n')

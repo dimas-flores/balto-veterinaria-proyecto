@@ -28,8 +28,6 @@ if (getenv('BALTO_MERCADO_PAGO_TEST_TOKEN')) {
       'conditionOperator' => 'AND',
     ])->save();
   }
-  $manual_demo = PaymentGateway::load('pago_simulado');
-  if ($manual_demo && $manual_demo->status()) {
-    $manual_demo->disable()->save();
-  }
+  // Conservar Pago simulado si el administrador lo habilitó explícitamente.
+  // Configurar Mercado Pago de prueba no debe cambiar otras pasarelas.
 }

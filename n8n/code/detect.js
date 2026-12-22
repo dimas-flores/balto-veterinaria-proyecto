@@ -3,7 +3,9 @@ function classify(input) {
 const allowedOrigins = ['__BALTO_ORIGIN__']; // n8n-prepare.cjs pone aquí CHAT_ALLOWED_ORIGIN.
 const origin = input.headers?.origin;
 const message = input.body?.message;
-const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  // El catálogo escribe «Shampoo»; «champú» y todo lo relativo al baño buscan lo mismo.
+  .replace(/\bchampu\w*/g, 'shampoo').replace(/\b(?:bano|ducha|(?:banar|banand)\w*(?:\s+a)?)\b/g, 'shampoo');
 let status = 200;
 if (origin && !allowedOrigins.includes(origin)) status = 403;
 else if (typeof message !== 'string' || !message.trim() || message.length > 500) status = 400;
@@ -18,7 +20,7 @@ const conversation = status === 200 && Array.isArray(rawConversation)
     .map(entry => ({ role: entry.role, text: cleanConversationText(entry.text) })).filter(entry => entry.text)
   : [];
 const previous = status === 200 && Array.isArray(rawConversation) ? rawConversation.at(-1) : null;
-const previousIntent = previous?.role === 'assistant' && ['purchase', 'appointment', 'schedule', 'product'].includes(previous.intent)
+const previousIntent = previous?.role === 'assistant' && ['purchase', 'appointment', 'schedule', 'product', 'complaint'].includes(previous.intent)
   ? previous.intent : '';
 let intent = 'unknown';
 const asksCapabilities = /^(?:(?:hola+|buenas|oye|oe)[,\s]+)?[¿¡\s]*(?:tu\s+)?(?:para que sirves|que puedes hacer|como (?:me )?puedes ayudar|en que me puedes ayudar|que haces aqui)(?:[?!. ,]+(?:jaja)+)?[?!.,\s]*$/.test(text);
@@ -46,6 +48,8 @@ const asksVaccineTiming = mentionsVaccination &&
   /\b(?:a que edad|cada cuanto|cuando (?:vacunar|debo vacunar|se vacuna|le toca|debe vacunarse)|calendario|esquema de vacunacion)\b/.test(text);
 if (urgent || reportsIllness || reportsCough || clinicalFollowUp || medicationConcern || endOfLifeConcern) intent = 'clinical';
 else if (/\b(?:que dosis|cuanta dosis|puedo (?:darle|medicarlo)|puedo darle|que (?:le doy|le puedo dar|medicamento le doy)|como (?:lo curo|la curo|le doy))\b/.test(text)) intent = 'clinical';
+else if (/\b(?:quejas?|reclamos?|reclamar|vencid[oa]s?|caducad[oa]s?|devoluci[oó]n|devoluciones|devolver|cambios?|cambiar|mal estado|defectuos[oa]s?|me llego mal)\b/.test(text)
+    || previousIntent === 'complaint' && /^(?:mi\s+)?(?:pedido\s*(?:numero|nro\.?|n[°º.]|#)?\s*)?#?\s*\d{1,12}[.!\s]*$/.test(text)) intent = 'complaint';
 else if (/^(?:[¿¡\s]*)(?:tu\s+)?(?:eres (?:una? )?(?:persona|human[oa]|ia|inteligencia artificial)(?:\s+o\s+(?:una? )?(?:persona|human[oa]|ia|inteligencia artificial))?|eres (?:una? )?(?:persona|human[oa]) o (?:un )?bot)[?!.,\s]*$/.test(text)) intent = 'assistant_ai';
 else if (/^[¿¡\s]*(?:tu\s+)?(?:reemplazas? (?:al|a un|a la) veterinari[oa]|(?:puedes|puede|sabes) (?:diagnosticar(?: a mi mascota)?|dar (?:un )?diagnostico)|haces diagnosticos)[?!.,\s]*$/.test(text)) intent = 'assistant_limits';
 else if (/^[¿¡\s]*(?:tu\s+)?(?:puedes? (?:ver|leer|acceder a) (?:mis|los) datos(?: personales)?|ves mis datos(?: personales)?)[?!.,\s]*$/.test(text)) intent = 'assistant_privacy';
@@ -60,6 +64,9 @@ else if (/\b(?:cada cuanto|a que edad|desde cuando|cuantas veces|cuando (?:debo|
 else if (/^(?:[¿¡]\s*)?que (?:me )?(?:recomiendas?|sugieres?) (?:para|a) (?:mi |un[ao]? )?(?:perr[oa]|gat[oa]|mascota)[?!.\s]*$/.test(text)) intent = 'shopping_advice';
 else if (/\b(?:envio|envios|delivery|reparto|entrega)\b|\ba domicilio\b/.test(text)) intent = 'delivery';
 else if (/\b(?:quiero|quisiera|puedo) llevar a (?:mi|nuestro|nuestra)\b/.test(text)) intent = 'appointment';
+else if (/\b(?:programar|organizar|coordinar|agendar|reservar|separar)\s+(?:(?:una?|mi|la|el)\s+)?(?:cita|consulta|turno|visita)\b/.test(text)) intent = 'appointment';
+// Una reserva sin producto nombrado se refiere a una cita; «quiero» solo no basta para buscar stock.
+else if (/^[¿¡\s]*(?:(?:hola|buenas)[,\s]+)?(?:(?:quiero|quisiera|necesito|puedo|podria|como puedo|como hago para|se puede)\s+)?(?:hacer\s+)?(?:una?\s+)?(?:reserva(?:r|s)?|agendar)(?:\s+(?:una?\s+)?(?:cita|consulta|turno))?(?:\s+(?:por favor|porfa))?[?!.,\s]*$/.test(text)) intent = 'appointment';
 else if (/\b(?:cita|citas)\b/.test(text) && /\b(?:quiero|necesito|agend(?:ar|o|a|ame|e)|reserv(?:ar|o|a|ame|e)|separ(?:ar|o|a|ame|e)|sac(?:ar|o|a|ame|que))\b/.test(text)) intent = 'appointment';
 else if (/\b(?:veterinari[oa]s?|emergencias?|urgencias?)\b/.test(text) && /\b(?:hay|tiene[ns]?|cuentan con|atienden|disponible|emergencias?|urgencias?)\b/.test(text)) intent = 'schedule';
 else if (/\b(pago|pagos|pagar|yape|tarjeta|transferencia|efectivo)\b/.test(text)) intent = 'payments';
@@ -74,7 +81,7 @@ else if (/^(?:(?:hola|buenas)[,\s]+)?[¿¡]?que\s+(?:nos\s+)?ofrece(?:n)?(?:\s+b
 else if (/\b(categoria|categorias)\b/.test(text)) intent = 'categories';
 else if (/^[¿¡\s]*(?:(?:dime|dame|muestrame|pasame|quiero ver|quiero saber|cuales son)\s+)?(?:(?:el|los)\s+)?(?:precios?(?:\s+(?:de(?: los)? productos|del catalogo|de la tienda))?|catalogo(?:\s+de productos)?|que productos (?:tienen|venden|hay))(?:[,\s]+(?:si|porfa|por favor|pues))*[?!.,\s]*$/.test(text)) intent = 'catalog';
 else if (/\b(alimento|alimentos|accesorio|accesorios|higiene|juguete|juguetes|salud|medicamento|medicamentos)\b/.test(text) && !/\b(precio|cuesta|cuestan|stock|disponible|disponibilidad)\b/.test(text)) intent = 'category';
-else if (/\b(precio|precios|cuesta|cuestan|vale|valen|stock|disponible|disponibles|disponibilidad|producto|productos|tienen|venden|busco|quiero|chow|whiskas|purina|pelota|arnes|arneses|collar|collares|cama|camas|correa|shampoo|champu|heno|arena|rascador|comedero|cepillo|suplemento|bal-)\b/.test(text)) intent = 'product';
+else if (/\b(precio|precios|cuesta|cuestan|vale|valen|stock|disponible|disponibles|disponibilidad|producto|productos|tienen|venden|busco|bravecto|nexgard|simparica|seresto|ricocan|chow|whiskas|purina|pelota|arnes|arneses|collar|collares|cama|camas|correa|shampoo|champu|heno|arena|rascador|comedero|cepillo|suplemento|bal-)\b/.test(text)) intent = 'product';
 else if (/^[¡!¿?\s]*(?:nos vemos|hasta luego|hasta pronto|chau|chao|adios|bye|ok(?:ay)?|listo|entendido)[!?.\s]*$/.test(text)) intent = 'acknowledgment';
 else if (/^[¡!¿?\s]*(?:oe|oye)(?:\s+amig[oa])?\s+ayuda[!?.\s]*$/.test(text)) intent = 'greeting';
 else if (/^[¡!¿?\s]*(buenas+[,\s]+hol+a+|hol+a+|buenas+|buenos dias|buenas tardes|buenas noches|hola balto|gracias+)[!?.\s]*$/.test(text)) intent = 'greeting';
@@ -86,12 +93,16 @@ if (intent === 'unknown' && previousIntent === 'schedule' &&
 // Solo se reutiliza el SKU ante una pregunta explícita de seguimiento.
 const refersToProduct = previousIntent === 'product' &&
   /^(?:[¿¡]\s*)?(?:y\s+)?(?:(?:ese|esa|eso|este|esta) (?:lo |la )?tienen|(?:lo |la )?tienen (?:ese|esa|eso|este|esta))[?!.,\s]*$/.test(text);
-const followUp = !['clinical', 'parasite_care'].includes(intent) && (refersToProduct || /^(?:[¿¡]\s*)?(?:y\s+)?(?:cuanto (?:cuesta|vale|esta)|cual es (?:el|su) precio|que precio tiene|(?:cuantas?|cuantos?) (?:(?:bolsas?|unidades?) )?(?:quedan|hay|tienen)|(?:hay|queda) stock|(?:esta|sigue) disponible)[?!.,\s]*$/.test(text));
+const followUp = !['clinical', 'parasite_care', 'complaint'].includes(intent) && (refersToProduct || /^(?:[¿¡]\s*)?(?:y\s+)?(?:cuanto (?:cuesta|vale|esta)|cual es (?:el|su) precio|que precio tiene|(?:cuantas?|cuantos?) (?:(?:bolsas?|unidades?) )?(?:quedan|hay|tienen)|(?:hay|queda) stock|(?:esta|sigue) disponible)[?!.,\s]*$/.test(text));
 const previousSku = input.body?.productSku;
 const rememberedSku = typeof previousSku === 'string' && /^[A-Z0-9][A-Z0-9-]{0,39}$/i.test(previousSku) ? previousSku : '';
 if (followUp) intent = rememberedSku ? 'product' : 'product_clarification';
-const stop = new Set('hola por favor cuanto cuesta cuestan vale valen precio precios del de la el los las un una unos unas para y o hay tiene tienes tienen teneis mi mis tu tus su sus nuestro nuestra venden donde puedo comprar compro conseguir consigo encuentro disponible disponibles disponibilidad stock producto productos busco quiero saber me puedes decir cual es son en balto veterinaria perro perros gato gatos alimento alimentos quisiera necesito gustaria podria decirme podrias podrian indicarme consultar consultarles averiguar interesa presentacion marca actualmente revisando buscando buenas tardes dias noches gracias si porfa porfis plis pues ps pe'.split(' '));
-const queryText = text.replace(/\bcollares\b/g, 'collar').replace(/\bcamas\b/g, 'cama').replace(/\b(?:me (?:podria|puede|puedes) (?:decir|indicar)|quisiera (?:saber|consultar)|estoy buscando|me gustaria saber|me interesa comprar|(?:cuantas?|cuantos?) (?:bolsas?|unidades?) (?:les )?(?:quedan|hay|tienen))\b/g, ' ');
+const stop = new Set('hola por favor cuanto cuesta cuestan vale valen precio precios del de la el los las un una unos unas para y o hay tiene tienes tienen teneis mi mis tu tus su sus nuestro nuestra venden donde puedo comprar compro conseguir consigo encuentro disponible disponibles disponibilidad stock producto productos busco quiero saber me puedes decir cual es son en balto veterinaria perro perros gato gatos alimento alimentos quisiera necesito gustaria podria decirme podrias podrian indicarme consultar consultarles averiguar interesa presentacion marca actualmente revisando buscando buenas tardes dias noches gracias si porfa porfis plis pues ps pe que algo sugieres sugiere sugerir recomiendas recomienda recomendar recomendarias'.split(' '));
+const petWeightMatch = text.match(/\b(?:perr[oa]|perrit[oa]|gat[oa]|gatit[oa]|mascota)\s+(?:que\s+pesa\s+|de\s+)?(\d+(?:[.,]\d+)?)\s*(?:kg|kilos?|kilogramos?)\b/) || text.match(/\bpesa\s+(\d+(?:[.,]\d+)?)\s*(?:kg|kilos?|kilogramos?)\b/);
+const petWeight = petWeightMatch ? Number(petWeightMatch[1].replace(',', '.')) : null;
+// El peso del paciente no es el peso literal del envase ni su nombre comercial.
+const productText = petWeightMatch ? text.replace(petWeightMatch[0], ' ') : text;
+const queryText = productText.replace(/\bcollares\b/g, 'collar').replace(/\bcamas\b/g, 'cama').replace(/\b(?:me (?:podria|puede|puedes) (?:decir|indicar)|quisiera (?:saber|consultar)|estoy buscando|me gustaria saber|me interesa comprar|(?:cuantas?|cuantos?) (?:bolsas?|unidades?) (?:les )?(?:quedan|hay|tienen))\b/g, ' ');
 let q = followUp ? rememberedSku : queryText.replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter(w => w && !stop.has(w)).join(' ').slice(0, 100);
 const explicitSpecies = /\bperr(?:[oa]|it[oa])s?\b/.test(text) ? 'perro' : (/\bgat(?:[oa]|it[oa])s?\b/.test(text) ? 'gato' : '');
 const previousSpecies = input.body?.shoppingSpecies;
@@ -191,12 +202,12 @@ if (topic) {
 if (/\b(?:conejos?|hamsters?|cuy(?:es)?|aves?|loros?|pez|peces|tortugas?)\b/.test(text) && ['product', 'category', 'catalog', 'shopping_advice', 'unknown'].includes(next.intent) &&
     /\b(?:comida|alimentos?|venden|tienen|hay|busco|quiero)\b/.test(text)) next = {...next, intent: 'category', q: '', species: '', productGroup: 'otra_especie', shoppingCategory: ''};
 ({intent, q, productGroup} = next);
-return { noAi: input.body?.noAi === true, productGroup, intent, message, conversation, text, q, status, mentionsVaccination, asksCapabilities, followUp, species: next.species, shoppingCategory: next.shoppingCategory, shoppingBudget, age: next.age, urgent, medicationConcern, reportsCough, clinicalFollowUp, size: size ? size[1] + ' ' + size[2] : '', catalogView: ordering || (knownSearch ? catalogView : ''), resultLimit };
+return { noAi: input.body?.noAi === true, petWeight, productGroup, intent, message, conversation, text, q, status, mentionsVaccination, asksCapabilities, followUp, species: next.species, shoppingCategory: next.shoppingCategory, shoppingBudget, age: next.age, urgent, medicationConcern, reportsCough, clinicalFollowUp, size: size ? size[1] + ' ' + size[2] : '', catalogView: ordering || (knownSearch ? catalogView : ''), resultLimit };
 }
 const input = $input.first().json;
 const primary = classify(input);
 const supported = new Set(['product', 'category', 'services', 'service_prices', 'schedule', 'payments', 'payment_receipt', 'order_status']);
-if (primary.status === 200 && !['clinical', 'parasite_care'].includes(primary.intent)) {
+if (primary.status === 200 && !['clinical', 'parasite_care', 'complaint'].includes(primary.intent)) {
   const parts = primary.message.split(/\?\s*¿?|\s+y\s+/i).map(part => part.trim()).filter(Boolean);
   if (parts.length === 2) {
     const classified = parts.map(message => classify({ ...input, body: { ...input.body, message, noAi: true } }));

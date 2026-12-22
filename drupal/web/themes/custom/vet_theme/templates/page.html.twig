@@ -1,5 +1,5 @@
 {% set root = path('<front>') %}
-<div class="site-shell">
+<div class="site-shell{{ vet_storefront ? ' site-shell-shop' : '' }}">
   <div class="utility-bar" role="region" aria-label="{{ vet_english ? 'Location' : 'Ubicación' }}">
     <div class="container utility-inner">
       <span class="utility-place">{% include '@vet_theme/templates/icon.html.twig' with {icon: 'pin'} only %} {{ business.city }}</span>
@@ -25,17 +25,40 @@
         <a class="mobile-contact" href="{{ business.appointment_url }}" target="_blank" rel="noopener noreferrer">{{ vet_english ? 'Book via WhatsApp' : 'Separar cita por WhatsApp' }}</a>
       </nav>
       <div class="header-actions">
-        <a class="account-link" href="{{ path('user.page') }}">{{ vet_english ? 'My account' : 'Mi cuenta' }}</a>
+        {% if is_admin %}
+          <a class="account-link" href="{{ path('system.admin') }}">{{ vet_english ? 'Administration' : 'Administración' }}</a>
+        {% else %}
+          <a class="account-link" href="{{ path('user.page') }}">{{ logged_in ? (vet_english ? 'My account' : 'Mi cuenta') : (vet_english ? 'Log in' : 'Ingresar') }}</a>
+        {% endif %}
+        {% if logged_in and vet_logout_url %}<a class="account-link logout-link" href="{{ vet_logout_url }}">{{ vet_english ? 'Log out' : 'Cerrar sesión' }}</a>{% endif %}
         <a class="cart-link" href="{{ path('commerce_cart.page') }}" aria-label="{{ vet_english ? 'View cart' : 'Ver carrito' }}">{% include '@vet_theme/templates/icon.html.twig' with {icon: 'bag'} only %}<span>{{ vet_english ? 'Cart' : 'Carrito' }}</span>{{ cart_count }}</a>
-        <a class="button button-small header-appointment" href="{{ business.appointment_url }}" target="_blank" rel="noopener noreferrer">{{ vet_english ? 'Book an appointment' : 'Separar cita' }}</a>
+        {% if not vet_storefront %}<a class="button button-small header-appointment" href="{{ business.appointment_url }}" target="_blank" rel="noopener noreferrer">{{ vet_english ? 'Book an appointment' : 'Separar cita' }}</a>{% endif %}
       </div>
     </div>
   </header>
   {% if page.highlighted %}<div class="container notices">{{ page.highlighted }}</div>{% endif %}
   <main id="main-content" tabindex="-1"{% if not is_front %} class="container interior-page"{% endif %}>
+    {% if vet_account_back %}<p class="account-back"><a href="{{ vet_account_back }}">← {{ vet_english ? 'Back to my account' : 'Volver a mi cuenta' }}</a></p>{% endif %}
+    {% if vet_account_panel %}
+      <section class="account-panel">
+        <h1>{{ vet_english ? 'My account' : 'Mi cuenta' }}</h1>
+        <p class="account-hello">{{ vet_english ? 'Hello' : 'Hola' }}, <strong>{{ vet_account_panel.name }}</strong></p>
+        <div class="account-actions">
+          <a class="button" href="{{ vet_account_panel.orders }}">{{ vet_english ? 'My orders' : 'Mis pedidos' }}</a>
+          <a class="button button-outline" href="{{ vet_account_panel.edit }}">{{ vet_english ? 'Edit my profile' : 'Editar mi perfil' }}</a>
+          {% if vet_account_panel.admin %}<a class="button button-outline" href="{{ vet_account_panel.admin }}">{{ vet_english ? 'Administration' : 'Administración' }}</a>{% endif %}
+          <a class="button button-outline" href="{{ vet_account_panel.shop }}">{{ vet_english ? 'Go to the shop' : 'Ir a la tienda' }}</a>
+          <a class="account-logout" href="{{ vet_logout_url }}">{{ vet_english ? 'Log out' : 'Cerrar sesión' }}</a>
+        </div>
+      </section>
+    {% else %}
     {{ page.content }}
+    {% endif %}
   </main>
-  <footer class="site-footer">
+  <footer class="site-footer{% if vet_compact_footer %} site-footer-checkout{% endif %}">
+    {% if vet_compact_footer %}
+    <div class="container checkout-footer-contact"><span>BALTO Veterinaria</span><a href="{{ business.appointment_url }}" target="_blank" rel="noopener noreferrer">¿Necesitas ayuda? WhatsApp {{ business.whatsapp }}</a></div>
+    {% else %}
     <div class="container footer-main">
     <div class="footer-top">
       <div><h2>Hablemos</h2><a href="{{ business.appointment_url }}" target="_blank" rel="noopener noreferrer">WhatsApp y llamadas: {{ business.whatsapp }}</a>{% if business.yape_number %}{% set yape = business.yape_number|replace({' ': ''}) %}<p>Yape: {{ yape|slice(0, 3) }} {{ yape|slice(3, 3) }} {{ yape|slice(6) }}</p>{% endif %}{% if business.email %}<a href="mailto:{{ business.email }}">{{ business.email }}</a>{% endif %}</div>
@@ -59,6 +82,7 @@
       </ul>
     </div>
     </div>
+    {% endif %}
     <div class="container footer-bottom"><span>© {{ vet_year }} {{ business.name }}.</span><nav class="footer-legal" aria-label="Información legal">
       <a href="{{ path('vet_api.privacy') }}">Privacidad</a>
       <a href="{{ path('vet_api.purchase_terms') }}">Condiciones de compra</a>
@@ -67,10 +91,19 @@
   </footer>
 </div>
 {% if show_action_bar %}
+{% if mobile_product %}
+<nav class="mobile-action-bar mobile-buy-bar" aria-label="Compra del producto">
+  <div class="mobile-buy-price"><span>{{ vet_english ? 'Price' : 'Precio' }}</span><strong>{{ mobile_product.price }}</strong></div>
+  <button class="mobile-action mobile-action-whatsapp" type="button" data-mobile-buy data-product-available="{{ mobile_product.available ? '1' : '0' }}" disabled>{{ mobile_product.available ? (vet_english ? 'Add to cart' : 'Agregar al carrito') : (vet_english ? 'Sold out' : 'Agotado') }}</button>
+</nav>
+{% elseif mobile_shop %}
+<nav class="mobile-action-bar mobile-shop-bar" aria-label="Tu compra"><a class="mobile-action mobile-action-whatsapp cart-link" href="{{ path('commerce_cart.page') }}">{% include '@vet_theme/templates/icon.html.twig' with {icon: 'bag'} only %}{{ vet_english ? 'View cart' : 'Ver carrito' }}</a></nav>
+{% else %}
 <nav class="mobile-action-bar" aria-label="Contacto rápido">
   <a class="mobile-action mobile-action-whatsapp" href="{{ business.appointment_url }}" target="_blank" rel="noopener noreferrer">{% include '@vet_theme/templates/icon.html.twig' with {icon: 'whatsapp'} only %}<span>Separar cita</span></a>
   <a class="mobile-action mobile-action-call" href="{{ business.phone_url }}">{% include '@vet_theme/templates/icon.html.twig' with {icon: 'phone'} only %}<span>Llamar</span></a>
 </nav>
+{% endif %}
 {% endif %}
 <div class="cart-drawer" data-cart-drawer hidden>
   <div class="cart-drawer-backdrop" data-cart-close></div>
@@ -86,4 +119,4 @@
   </section>
 </div>
 
-{% include '@vet_theme/templates/chat-widget.html.twig' %}
+{% if vet_show_chat %}{% include '@vet_theme/templates/chat-widget.html.twig' %}{% endif %}

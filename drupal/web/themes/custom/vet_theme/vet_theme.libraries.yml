@@ -1,5 +1,5 @@
 global:
-  version: 2026.12.17.footer2
+  version: 2026.12.22.shop36
   css:
     theme:
       css/fonts.css: {}
@@ -12,13 +12,20 @@ global:
       css/mascotas.css: {}
       css/servicios.css: {}
       css/asistente.css: {}
+      css/orders.css: {}
+      css/store-fixes.css: {}
+      css/service-detail.css: {}
+      css/shop-refinement.css: {}
   js:
     js/site.js: {}
     js/catalog.js: {}
     js/chat.js: {}
     js/quantity.js: {}
+    js/mobile-buy.js: {}
     js/cart-feedback.js: {}
     js/cart-drawer.js: {}
+    js/cart-update.js: {}
+    js/shop-refinement.js: {}
   dependencies:
     - core/drupal
     - core/drupalSettings

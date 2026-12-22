@@ -38,6 +38,13 @@ if (context.intent === 'clinical') {
   const phone = business?.phone_url || (context.urgent ? 'tel:+51986866036' : '');
   if (typeof phone === 'string' && /^tel:\+?\d+$/.test(phone)) links.push({ label: 'Llamar a BALTO', url: phone });
 }
+else if (context.intent === 'complaint') {
+  const suppliedOrder = /\bpedido\s*(?:(?:numero|nro|n)[.°º#\s]*)?\d{1,12}\b/.test(context.text || '')
+    || /^#?\s*\d{1,12}[.!\s]*$/.test(context.text || '');
+  reply = 'Lamento lo ocurrido. ' + (suppliedOrder ? 'Gracias por indicar su pedido. ' : '¿Me comparte su número de pedido? ')
+    + 'Para revisar su reclamo, escríbanos al WhatsApp 986 866036 o acérquese a la tienda BALTO. Nuestro equipo le ayudará a revisar el caso.';
+  links.push({label: 'Atender mi reclamo por WhatsApp', url: 'https://wa.me/51986866036'});
+}
 else if (context.intent === 'assistant_ai') reply = '¡Sí! Soy el asistente virtual de BALTO. Puedo conversar con usted y ayudarle con productos, horarios, servicios y citas.';
 else if (context.intent === 'assistant_limits') reply = 'No reemplazo al veterinario ni hago diagnósticos. Para una evaluación con nuestro equipo, puede elegir un turno desde este chat o llamarnos.';
 else if (context.intent === 'assistant_privacy') reply = 'No necesito datos personales para ayudarle. Por favor, no los comparta en el chat.';
@@ -123,9 +130,11 @@ else if (context.intent === 'services' && context.mentionsVaccination) {
 else if (context.intent === 'services') reply = `Nuestros servicios:\n${response.data.map(s => '• ' + s.title + ': ' + s.description).join('\n')}\n${business.service_pricing_note || ''}\n${contact}`;
 else if (context.intent === 'payments') {
   const methods = business.payment_methods || 'Consulta los medios disponibles por WhatsApp';
+  const webMethods = Array.isArray(business.web_payment_methods) ? business.web_payment_methods.filter(item => typeof item === 'string' && item.trim()) : [];
+  const web = webMethods.length ? `En la web puede elegir ${webMethods.join(', ')}.` : 'Consulte en el checkout los medios de pago disponibles.';
   reply = /\byape\b/.test(context.text)
     ? `¡Sí! Aceptamos Yape en el local${business.yape_number ? ' al ' + business.yape_number : ''}. Si compra en la web, coordine primero el total con BALTO antes de pagar.`
-    : `¡Claro! En el local puede pagar con ${methods}. En la web puede elegir retiro y coordinar el pago al recoger o por Yape. Confirme el total con BALTO antes de pagar.`;
+    : `¡Claro! En el local puede pagar con ${methods}. ${web} Para Yape coordinado o pago al recoger, confirme disponibilidad e importe con BALTO.`;
 }
 else if (context.intent === 'service_prices') {
   const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -146,6 +155,15 @@ else if (context.shoppingCategory === 'alimentos' && !context.species) {
 }
 else if (['product', 'category', 'catalog'].includes(context.intent)) {
   let products = response.data;
+  let weightClarification = false;
+  if (context.petWeight > 0 && context.intent === 'product') {
+    const matching = products.filter(product => {
+      const range = product.name.match(/(\d+(?:[.,]\d+)?)\s*(?:a|–|-)\s*(\d+(?:[.,]\d+)?)\s*kg\b/i);
+      return range && context.petWeight >= Number(range[1].replace(',', '.')) && context.petWeight <= Number(range[2].replace(',', '.'));
+    });
+    if (matching.length) products = matching;
+    weightClarification = products.length > 0;
+  }
   if (context.size) {
     const [amount, unit] = context.size.split(' ');
     const exactSize = new RegExp('(^|[^0-9])' + amount + '\\s*' + unit + '(?![a-z])', 'i');
@@ -180,11 +198,12 @@ else if (['product', 'category', 'catalog'].includes(context.intent)) {
   else if (!products.length && budget != null) reply = `No encontré opciones disponibles de hasta S/ ${budget.toFixed(2)} para esa búsqueda. ¿Desea ampliar el presupuesto o ver otras presentaciones?`;
   else if (!products.length && context.catalogView) reply = 'No encontré productos disponibles para esta búsqueda.';
   else if (!products.length) {
-    reply = 'Por ahora no tenemos ese producto en el catálogo. Puede revisar otros productos disponibles en la tienda.';
+    reply = 'No pude identificar esa presentación con la búsqueda. ¿Puede indicarme la marca y la presentación, o revisar las opciones de la tienda?';
     links.push({label: 'Ver otros productos', url: cleanUrl('/tienda')});
   }
   else {
-    reply = (products.length === 1 ? '¡Encontré esta opción! 🐾\n' : '¡Estas son algunas opciones! 🐾\n') + products.slice(0, limit).map(p => p.available ? `• ${p.name} cuesta ${p.price} y hay ${p.stock} ${p.stock === 1 ? 'unidad disponible' : 'unidades disponibles'}.` : `• ${p.name}: sin existencias registradas. Su precio es ${p.price}.`).join('\n');
+    reply = (weightClarification ? (products.length === 1 ? '¿Se refiere a esta presentación?\n' : '¿Se refiere a alguna de estas presentaciones?\n') : products.length === 1 ? '¡Encontré esta opción! 🐾\n' : '¡Estas son algunas opciones! 🐾\n') + products.slice(0, limit).map(p => p.available ? `• ${p.name} cuesta ${p.price} y hay ${p.stock} ${p.stock === 1 ? 'unidad disponible' : 'unidades disponibles'}.` : `• ${p.name}: sin existencias registradas. Su precio es ${p.price}.`).join('\n');
+    if (weightClarification) reply += '\nConfirme con BALTO que sea la presentación indicada para su mascota.';
     if (group === 'antiparasitos') reply += '\nAntes de usarlos, confirme con nuestro equipo cuál corresponde según la especie, edad y peso.';
     if (context.intent === 'catalog') reply = 'Estos son algunos productos de la tienda y sus precios:\n' + reply;
     if (budget != null) reply = `Opciones disponibles de hasta S/ ${budget.toFixed(2)}, de ${descending ? 'mayor a menor' : 'menor a mayor'} precio:\n` + reply;
@@ -195,8 +214,7 @@ else if (['product', 'category', 'catalog'].includes(context.intent)) {
       refineBy = context.species === 'gato' ? 'cat-age' : 'dog-age';
       reply += context.species === 'gato' ? '\n¿Es gatito o adulto?' : '\n¿Es cachorro o adulto?';
     }
-    if (response.meta?.catalog_is_example) reply += '\nProductos, precios y existencias de ejemplo.';
-    links = products.slice(0, limit).map(p => ({ label: 'Ver ' + p.name, url: cleanUrl(p.url) })).filter(l => l.url);
+    links = products.slice(0, limit).map(p => ({ label: (p.available ? 'Elegir y agregar: ' : 'Ver ') + p.name, url: cleanUrl(p.url + (p.available ? '#balto-product-purchase' : '')) })).filter(l => l.url);
   }
   if (context.intent === 'catalog') {
     links = links.slice(0, 4);
@@ -214,7 +232,7 @@ else reply = 'No entendí bien qué necesita. ¿Busca un producto, quiere saber 
 if (context.intent === 'assistant_limits' && /^tel:\+?\d+$/.test(business?.phone_url || '')) {
   links.push({label: 'Llamar a BALTO', url: business.phone_url});
 }
-if (business && status === 200 && !['overview', 'assistant_ai', 'assistant_privacy', 'assistant_creator', 'acknowledgment'].includes(context.intent) && !context.urgent) {
+if (business && status === 200 && !['complaint', 'overview', 'assistant_ai', 'assistant_privacy', 'assistant_creator', 'acknowledgment'].includes(context.intent) && !context.urgent) {
   const appointment = ['appointment', 'parasite_care', 'pet_care'].includes(context.intent);
   let url = cleanUrl(appointment ? business.appointment_url || business.whatsapp_url : business.whatsapp_url, true);
   if (url && !appointment && ['product', 'category', 'delivery'].includes(context.intent)) {

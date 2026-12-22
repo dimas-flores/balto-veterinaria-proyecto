@@ -15,7 +15,8 @@ final class CustomerDetails extends CheckoutPaneBase {
   public function buildPaneForm(array $pane_form, FormStateInterface $form_state, array &$complete_form) {
     $pane_form['name'] = ['#type' => 'textfield', '#title' => $this->t('Nombre y apellidos'), '#default_value' => $this->order->getData('vet_customer_name', ''), '#required' => TRUE, '#maxlength' => 120, '#attributes' => ['autocomplete' => 'name']];
     $pane_form['phone'] = ['#type' => 'tel', '#title' => $this->t('Celular de contacto'), '#default_value' => $this->order->getData('vet_customer_phone', ''), '#required' => TRUE, '#maxlength' => 20, '#description' => $this->t('Celular peruano de nueve dígitos.'), '#attributes' => ['autocomplete' => 'tel']];
-    $pane_form['pickup'] = ['#type' => 'item', '#markup' => $this->t('Retiro en el local de BALTO. Coordina disponibilidad y hora por WhatsApp; no se realiza envío.')];
+    $business = \Drupal::service('vet_api.business')->getBusiness();
+    $pane_form['pickup'] = ['#type' => 'item', '#title' => $this->t('Punto de retiro'), '#plain_text' => $business['addresses'][0] ?? 'BALTO Veterinaria'];
     return $pane_form;
   }
 
@@ -37,7 +38,13 @@ final class CustomerDetails extends CheckoutPaneBase {
   }
 
   public function buildPaneSummary() {
-    return ['#plain_text' => $this->order->getData('vet_customer_name', '') . ' · ' . $this->order->getData('vet_customer_phone', '') . ' · Retiro en tienda'];
+    $business = \Drupal::service('vet_api.business')->getBusiness();
+    return [
+      '#cache' => ['tags' => ['config:vet_api.business']],
+      'customer' => ['#type' => 'html_tag', '#tag' => 'p', '#value' => \Drupal\Component\Utility\Html::escape($this->order->getData('vet_customer_name', '') . ' · ' . $this->order->getData('vet_customer_phone', ''))],
+      'pickup' => ['#type' => 'item', '#title' => $this->t('Punto de retiro'), '#plain_text' => $business['addresses'][0] ?? 'BALTO Veterinaria'],
+      'schedule' => ['#type' => 'item', '#title' => $this->t('Horario'), '#plain_text' => $business['consultation_schedule'] ?? 'Coordina tu retiro con BALTO'],
+    ];
   }
 
 }

@@ -36,7 +36,7 @@ final class BaltoCheckout extends MultistepDefault {
     if ($this->getOrder()?->get('payment_gateway')->entity?->getPluginId() === 'balto_culqi_orders') {
       $steps['payment']['next_label'] = $this->t('Continuar al pago');
     }
-    $steps['complete']['label'] = $this->t('Pedido registrado');
+    $steps['complete']['label'] = $this->t('Tu pedido');
     return $steps;
   }
 
@@ -53,6 +53,9 @@ final class BaltoCheckout extends MultistepDefault {
 
   public function submitForm(array &$form, FormStateInterface $form_state) {
     $this->protectPreparedPayment($form['#step_id']);
+    if ($form['#step_id'] === 'review' && $form_state->getValue('balto_terms')) {
+      $this->getOrder()->setData('balto_terms_acceptance', ['accepted_at' => time(), 'version' => '2026-12-22', 'route' => 'vet_api.purchase_terms']);
+    }
     // Los pedidos gratuitos saltan el paso de pago: proteger también ese caso.
     if ($form['#step_id'] === 'review' && $this->getNextStepId('review') === 'complete') {
       \Drupal::service('vet_api.checkout_stock_guard')->complete($this->getOrder(), function () use (&$form, $form_state): array {

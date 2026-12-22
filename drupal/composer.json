@@ -12,6 +12,7 @@
     "drupal/core-composer-scaffold": "11.4.12",
     "drupal/core-project-message": "11.4.12",
     "drupal/core-recommended": "11.4.12",
+    "drupal/social_auth_google": "^4.0",
     "drush/drush": "^13.0",
     "greenter/greenter": "dev-master",
     "twig/twig": "^3.31.1"

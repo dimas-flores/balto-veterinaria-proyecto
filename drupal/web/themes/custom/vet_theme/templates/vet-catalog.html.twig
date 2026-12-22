@@ -25,7 +25,6 @@
   </div>
 </section>
 <nav class="catalog-categories" aria-label="Explorar categorías"><a href="{{ path('vet_api.catalog', {}, {query: search_query|merge(filters.species ? {species: filters.species} : {})}) }}"{% if not filters.category %} aria-current="page"{% endif %}>{{ vet_english ? "All products" : "Todo el catálogo" }}</a>{% for id, label in categories %}<a href="{{ path('vet_api.catalog', {}, {query: search_query|merge(filters.species ? {species: filters.species} : {})|merge({category: id})}) }}"{% if filters.category == id %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
-{% if business.catalog_is_example %}<div class="catalog-demo-notice"><span class="demo-indicator"></span><p><strong>{{ vet_english ? "Demo catalog." : "Catálogo de demostración." }}</strong> Productos, precios, existencias y fotos de ejemplo.</p></div>{% endif %}
 <div class="catalog-layout">
   <aside class="catalog-sidebar" aria-label="Filtros del catálogo">
     {# Categoría y mascota se eligen con las pastillas de arriba; aquí solo se ordena y se acota. #}
@@ -40,7 +39,7 @@
 
   </aside>
   <section class="catalog-results" aria-labelledby="results-title">
-    <div class="catalog-results-heading"><h2 id="results-title">{% if filters.q %}Resultados de “{{ filters.q }}”{% else %}Productos para tu mascota{% endif %}</h2><p><strong>{{ total }}</strong> {{ total == 1 ? 'producto' : 'productos' }}{% if total > 12 %} · {{ products|length }} en esta página{% endif %}</p></div>
+    <div class="catalog-results-heading"><h2 id="results-title">{% if filters.q %}Resultados de “{{ filters.q }}”{% else %}Productos para tu mascota{% endif %}</h2><p><strong>{{ total }}</strong> {{ total == 1 ? 'producto' : 'productos' }}{% if total > 12 %} · {{ products|length }} en esta página{% endif %} <button class="catalog-chat-help text-link" type="button" data-product-chat aria-controls="balto-chat-panel" aria-expanded="false" hidden>Preguntar al asistente</button></p></div>
     {% set applied_filters = filters|filter(value => value is not empty) %}
     {% if applied_filters %}
       {% set filter_labels = {q: filters.q, category: categories[filters.category]|default(''), species: species_options[filters.species]|default(''), sort: sort_options[filters.sort]|default(''), disponibles: 'Solo disponibles'} %}
@@ -53,6 +52,6 @@
     {% endif %}
     {% if products %}<div class="product-grid">{% for item in products %}
       {% include '@vet_theme/templates/product-card.html.twig' with {item: item, vet_english: vet_english} only %}
-    {% endfor %}</div><div class="catalog-pager">{{ pager }}</div>{% else %}<div class="catalog-empty">{% include '@vet_theme/templates/icon.html.twig' with {icon: 'bag'} only %}<h3>{{ vet_english ? "No matching products" : "No encontramos coincidencias." }}</h3><p>{{ vet_english ? "Try another name or clear the filters." : "Prueba con otro nombre o limpia los filtros." }}</p><a class="button" href="{{ path('vet_api.catalog') }}">{{ vet_english ? "See all products" : "Ver todos los productos" }}</a></div>{% endif %}
+    {% endfor %}</div><div class="catalog-pager">{{ pager }}</div>{% else %}<div class="catalog-empty">{% include '@vet_theme/templates/icon.html.twig' with {icon: 'bag'} only %}<h3>{{ vet_english ? "No matching products" : "No encontramos coincidencias." }}</h3><p>{{ vet_english ? "Try another name or clear the filters." : "Prueba con otro nombre o limpia los filtros." }}</p>{% if suggestions %}<div class="catalog-suggestions"><h3>{{ vet_english ? 'Did you mean…?' : '¿Quisiste decir…?' }}</h3>{% for suggestion in suggestions %}<a href="{{ path('vet_api.catalog', {}, {query: filters|filter(value => value is not empty)|merge({q: suggestion})}) }}">{{ suggestion }}</a>{% endfor %}</div>{% endif %}<a class="button" href="{{ path('vet_api.catalog') }}">{{ vet_english ? "See all products" : "Ver todos los productos" }}</a></div>{% endif %}
   </section>
 </div>

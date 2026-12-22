@@ -10,6 +10,7 @@
 
   const SUMMARY_URL = '/carrito/resumen';
   const FORM_SELECTOR = '.product-card-cart form, .product-cart-form form';
+  const pendingForms = new WeakSet();
   let lastTrigger = null;
 
   const drawer = () => document.querySelector('[data-cart-drawer]');
@@ -109,13 +110,24 @@
     status.classList.add('is-error');
   }
 
+  function showSummaryRecovery() {
+    $('[data-cart-footer]').hidden = true;
+    $('[data-cart-body]').innerHTML = '<div class="cart-summary-recovery">'
+      + '<p>No pudimos cargar el resumen. Revísalo antes de agregar el producto otra vez.</p>'
+      + '<div class="cart-recovery-actions"><button type="button" class="button button-small" data-cart-retry>Volver a cargar resumen</button>'
+      + '<a href="/cart" class="text-link">Revisar carrito</a></div></div>';
+  }
+
   async function addToCart(form, submitter) {
+    if (pendingForms.has(form)) return;
     const button = submitter || form.querySelector('[type="submit"]');
+    if (!button) return;
+    pendingForms.add(form);
     const original = button.value;
-    button.disabled = true;
-    button.value = 'Agregando…';
     try {
       const data = new FormData(form, submitter || undefined);
+      button.disabled = true;
+      button.value = 'Agregando…';
       const response = await fetch(form.action, { method: 'POST', body: data, credentials: 'same-origin' });
       const html = await response.text();
       const page = new DOMParser().parseFromString(html, 'text/html');
@@ -123,7 +135,7 @@
       const name = form.closest('.product-card, .product-detail')?.querySelector('h1, h3')?.textContent.trim() || 'Producto';
       open('');
       $('[data-cart-body]').innerHTML = '<p class="cart-drawer-empty">Cargando…</p>';
-      await loadSummary();
+      $('[data-cart-footer]').hidden = true;
       if (!response.ok || error) {
         const parts = error ? [...error.querySelectorAll('li')].map((li) => li.textContent.trim()) : [];
         const text = parts.length ? parts.join(' ') : (error?.textContent || 'No se pudo agregar el producto.');
@@ -132,13 +144,22 @@
       else {
         $('[data-cart-status]').textContent = name + ' se agregó a tu carrito.';
       }
+      // A failed summary read must never replay an already completed POST.
+      try {
+        await loadSummary();
+      }
+      catch (e) {
+        showSummaryRecovery();
+      }
     }
     catch (e) {
-      // Si algo falla, se usa el envío normal del formulario.
-      form.submit();
-      return;
+      // A lost response does not tell us whether Commerce processed the POST.
+      open('');
+      showError('No pudimos confirmar el resultado. Revisa tu carrito antes de volver a agregar el producto.');
+      showSummaryRecovery();
     }
     finally {
+      pendingForms.delete(form);
       button.disabled = false;
       button.value = original;
     }
@@ -154,6 +175,12 @@
 
   document.addEventListener('click', (event) => {
     if (event.target.closest('[data-cart-close]')) { close(); return; }
+    const retry = event.target.closest('[data-cart-retry]');
+    if (retry) {
+      retry.disabled = true;
+      loadSummary().catch(showSummaryRecovery).finally(() => $('.cart-drawer-panel').focus());
+      return;
+    }
     const cartLink = event.target.closest('.cart-link');
     if (cartLink && drawer() && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
       event.preventDefault();

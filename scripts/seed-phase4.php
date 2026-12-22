@@ -87,7 +87,7 @@ $flow->save();
 // Registro para revisión: se puede validar o cancelar desde administración.
 // Los recibos por correo quedan desactivados en esta demo sin SMTP.
 \Drupal::configFactory()->getEditable('commerce_order.commerce_order_type.default')
-  ->set('workflow', 'order_default_validation')->set('sendReceipt', FALSE)->save();
+  ->set('workflow', 'balto_pickup')->set('sendReceipt', FALSE)->save();
 
 $roles = [
   'administrador_tienda' => ['label' => 'Administrador de tienda', 'permissions' => [
