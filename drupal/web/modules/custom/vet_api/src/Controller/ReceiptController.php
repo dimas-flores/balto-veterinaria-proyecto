@@ -35,7 +35,7 @@ final class ReceiptController extends ControllerBase {
         . '</td><td class="n">' . $money($item->getUnitPrice()) . '</td><td class="n">' . $money($item->getTotalPrice()) . '</td></tr>';
     }
     $gateway = (string) $commerce_order->get('payment_gateway')->target_id;
-    $method = ['pagar_al_recoger' => 'Pagar al recoger', 'yape_coordinado' => 'Yape coordinado', 'mercado_pago_test' => 'Mercado Pago (prueba)', 'mercado_pago_live' => 'Mercado Pago'][$gateway] ?? 'Demostración';
+    $method = ['pagar_al_recoger' => 'Pagar al recoger', 'yape_coordinado' => 'Yape', 'mercado_pago_test' => 'Mercado Pago (prueba)', 'mercado_pago_live' => 'Mercado Pago'][$gateway] ?? 'Demostración';
     $state = match (TRUE) {
       $commerce_order->getState()->getId() === 'canceled' => 'Cancelado',
       $gateway === 'pago_simulado' => 'Demostración: pago ficticio',

@@ -2,3 +2,8 @@ administer balto business:
   title: 'Administrar datos y horarios de BALTO'
   description: 'Editar direcciones, contacto, presentación y horarios públicos.'
   restrict access: true
+
+review yape captures:
+  title: 'Revisar capturas de Yape'
+  description: 'Ver la captura del pago que sube el cliente y aprobarla o rechazarla. Solo para el personal de BALTO.'
+  restrict access: true

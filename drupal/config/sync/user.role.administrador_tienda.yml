@@ -35,6 +35,7 @@ permissions:
   - 'edit any historia_balto content'
   - 'manage vet_variation commerce_product_variation'
   - 'update any vet_product commerce_product'
+  - 'review yape captures'
   - 'update default commerce_order'
   - 'view commerce_order'
   - 'view commerce_product'

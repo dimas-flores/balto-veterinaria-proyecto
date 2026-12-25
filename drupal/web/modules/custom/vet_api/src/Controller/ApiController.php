@@ -143,7 +143,7 @@ final class ApiController extends ControllerBase {
   public function schedule(): JsonResponse {
     $data = $this->business->getBusiness();
     $data['web_payment_methods'] = [];
-    foreach (['mercado_pago_test' => 'Mercado Pago de prueba (sin cobro real)', 'mercado_pago_live' => 'Mercado Pago', 'yape_coordinado' => 'Yape coordinado', 'pagar_al_recoger' => 'pago al recoger', 'pago_simulado' => 'pago simulado (sin cobro real)'] as $id => $label) {
+    foreach (['mercado_pago_test' => 'Mercado Pago de prueba (sin cobro real)', 'mercado_pago_live' => 'Mercado Pago', 'yape_coordinado' => 'Yape con QR', 'pagar_al_recoger' => 'pago al recoger', 'pago_simulado' => 'pago simulado (sin cobro real)'] as $id => $label) {
       $gateway = $this->entityTypeManager()->getStorage('commerce_payment_gateway')->load($id);
       if (!$gateway?->status()) continue;
       if ($id === 'mercado_pago_live' && getenv('BALTO_MERCADO_PAGO_ALLOW_LIVE') !== 'true') continue;

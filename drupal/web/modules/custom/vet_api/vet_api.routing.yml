@@ -218,3 +218,31 @@ vet_api.guest_order:
     parameters:
       commerce_order:
         type: 'entity:commerce_order'
+
+vet_api.yape_receipt:
+  path: '/pedido/{commerce_order}/captura-yape'
+  defaults:
+    _form: '\Drupal\vet_api\Form\YapeReceiptForm'
+    _title: 'Enviar captura del pago con Yape'
+  requirements:
+    _custom_access: '\Drupal\vet_api\Form\YapeReceiptForm::access'
+    commerce_order: '\d+'
+  options:
+    no_cache: TRUE
+    parameters:
+      commerce_order:
+        type: entity:commerce_order
+
+vet_api.yape_receipt_image:
+  path: '/admin/commerce/orders/{commerce_order}/captura-yape'
+  defaults:
+    _controller: '\Drupal\vet_api\Form\YapeReceiptForm::image'
+  requirements:
+    _permission: 'review yape captures'
+    commerce_order: '\d+'
+  options:
+    _admin_route: TRUE
+    no_cache: TRUE
+    parameters:
+      commerce_order:
+        type: entity:commerce_order

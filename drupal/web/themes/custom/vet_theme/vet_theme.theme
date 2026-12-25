@@ -165,7 +165,7 @@ function _vet_theme_payment_methods(string $local_methods = ''): array {
   $methods = [];
   $definitions = [
     'mercado_pago_live' => ['phone', 'Mercado Pago', 'Paga de forma segura en la pasarela de Mercado Pago.'],
-    'yape_coordinado' => ['phone', 'Yape coordinado', 'Confirma el importe con BALTO antes de pagar.'],
+    'yape_coordinado' => ['phone', 'Yape con QR', 'Escanea el QR de BALTO al confirmar tu pedido.'],
     'pagar_al_recoger' => ['bag', 'Pago al recoger', 'Paga en el establecimiento cuando retires tu pedido.'],
   ];
   foreach ($definitions as $id => [$icon, $label, $note]) {

@@ -27,7 +27,7 @@ COPY drupal/robots.txt web/robots.txt
 RUN find web/modules/custom web/themes/custom -type d -exec chmod 755 {} + \
     && mkdir -p web/sites/default/files config/sync private \
     && php -r 'require "vendor/autoload.php"; foreach (["config/sync", "private"] as $dir) { file_put_contents($dir . "/.htaccess", \Drupal\Component\FileSecurity\FileSecurity::htaccessLines(TRUE)); }' \
-    && chown -R www-data:www-data web/sites/default/files \
+    && chown -R www-data:www-data web/sites/default/files private \
     && chmod 444 web/sites/default/settings.php \
     && chmod -R a+rX /opt/balto/scripts
 

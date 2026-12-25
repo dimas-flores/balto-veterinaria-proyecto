@@ -46,19 +46,16 @@ final class OrderConfirmation extends CheckoutPaneBase {
     $pane_form['number'] = ['#plain_text' => $this->t('Pedido @number · Total @total', ['@number' => $number, '@total' => $formatted_total])];
     $pane_form['status'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $cancelled ? $this->t('Pedido cancelado. No realices pagos para este pedido.') : ($mp_test ? ($this->order->isPaid() ? $this->t('Pago de prueba confirmado con Mercado Pago. No se realizó ningún cobro real.') : $this->t('Mercado Pago todavía no confirmó el pago de prueba.')) : ($simulated ? $this->t('Pago simulado – No se realiza ningún cobro real.') : ($this->order->isPaid() ? $this->t('Pago registrado. Coordina el retiro con BALTO.') : $this->t('Pedido registrado, pendiente de pago y verificación del establecimiento.'))))];
     if (!$simulated && !$cancelled) {
-      $method = $mp_test ? 'Mercado Pago (prueba)' : ($gateway_id === 'mercado_pago_live' ? 'Mercado Pago' : ($gateway_id === 'yape_coordinado' ? 'Yape coordinado por WhatsApp' : 'Pagar al recoger'));
+      $method = $mp_test ? 'Mercado Pago (prueba)' : ($gateway_id === 'mercado_pago_live' ? 'Mercado Pago' : ($gateway_id === 'yape_coordinado' ? 'Yape con QR' : 'Pagar al recoger'));
       $pane_form['method'] = ['#type' => 'item', '#title' => $this->t('Medio elegido'), 'value' => ['#plain_text' => $method]];
       $instructions = $mp_test ? $this->t('Pago de prueba con Mercado Pago: no se realiza ningún cobro real. Coordina el retiro por WhatsApp.') : ($gateway_id === 'yape_coordinado'
-        ? $this->t('Escanea el código QR con tu app de Yape y paga exactamente @total. Luego avísanos por WhatsApp. BALTO confirmará tu pedido cuando vea el pago en su Yape; enviar una captura no lo confirma automáticamente.', ['@total' => $formatted_total])
+        ? $this->t('Escanea el código QR con tu app de Yape y paga exactamente @total. Luego sube aquí la captura del pago. BALTO confirmará tu pedido cuando vea el dinero en su Yape.', ['@total' => $formatted_total])
         : $this->t('Coordina la disponibilidad y la hora de retiro por WhatsApp. Pagarás en el local cuando recojas tu pedido.'));
       if ($this->order->isPaid()) {
         $instructions = $this->t('Tu pago ya está registrado. No vuelvas a pagar; coordina el retiro de tu pedido con BALTO.');
       }
-      elseif ($gateway_id === 'yape_coordinado' && !empty($business['catalog_is_example'])) {
-        $instructions = $this->t('Este catálogo es de ejemplo. Coordina con BALTO la disponibilidad y el importe antes de pagar por Yape.');
-      }
       $pane_form['instructions'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $instructions];
-      if ($gateway_id === 'yape_coordinado' && !$this->order->isPaid() && empty($business['catalog_is_example'])) {
+      if ($gateway_id === 'yape_coordinado' && !$this->order->isPaid()) {
         $pane_form['yape_qr'] = [
           '#type' => 'container', '#attributes' => ['class' => ['yape-qr'], 'style' => 'text-align:center;margin:12px 0'],
           'img' => ['#type' => 'html_tag', '#tag' => 'img', '#attributes' => [
@@ -66,6 +63,16 @@ final class OrderConfirmation extends CheckoutPaneBase {
             'width' => '280', 'style' => 'max-width:100%;height:auto;border-radius:12px',
           ]],
           'monto' => ['#type' => 'html_tag', '#tag' => 'p', '#value' => $this->t('Monto a pagar: @total', ['@total' => $formatted_total]), '#attributes' => ['style' => 'font-weight:bold;margin:6px 0 0']],
+        ];
+      }
+      if ($gateway_id === 'yape_coordinado' && !$this->order->isPaid()) {
+        $capture = (array) $this->order->getData('balto_yape_capture');
+        $sent = !empty($capture['time']);
+        $rejected = ($capture['status'] ?? '') === 'rechazada';
+        $pane_form['yape_upload'] = [
+          '#type' => 'container', '#attributes' => ['class' => ['yape-upload'], 'style' => 'text-align:center;margin:0 0 12px'],
+          'state' => $sent ? ['#type' => 'html_tag', '#tag' => 'p', '#value' => $rejected ? $this->t('BALTO no encontró este pago en su Yape. Revisa el monto y envía otra captura, o escríbenos por WhatsApp.') : $this->t('Captura enviada. BALTO la está revisando.'), '#attributes' => ['style' => 'font-weight:bold;margin:0 0 6px']] : [],
+          'link' => ['#type' => 'link', '#title' => $rejected ? $this->t('Enviar otra captura') : ($sent ? $this->t('Cambiar la captura enviada') : $this->t('Ya pagué: subir captura del pago')), '#url' => Url::fromRoute('vet_api.yape_receipt', ['commerce_order' => $this->order->id()]), '#attributes' => ['class' => $sent && !$rejected ? ['text-link'] : ['button']]],
         ];
       }
       $pane_form['pickup'] = ['#type' => 'item', '#title' => $this->t('Retiro en tienda'), 'value' => ['#plain_text' => ($business['addresses'][0] ?? '') . '. ' . ($business['consultation_schedule'] ?? '')]];
@@ -81,15 +88,6 @@ final class OrderConfirmation extends CheckoutPaneBase {
       $phone = preg_replace('/\D/', '', $business['whatsapp'] ?? '');
       if (preg_match('/^9\d{8}$/', $phone)) {
         $pane_form['whatsapp'] = ['#type' => 'link', '#title' => $this->t('Coordinar pedido por WhatsApp'), '#url' => Url::fromUri('https://wa.me/51' . $phone, ['query' => ['text' => $message]]), '#attributes' => ['class' => ['button', 'order-whatsapp'], 'target' => '_blank', 'rel' => 'noopener noreferrer']];
-      }
-    if ($gateway_id === 'yape_coordinado' && !$this->order->isPaid() && preg_match('/^9\d{8}$/', $phone)) {
-        $receipt_message = $this->t('Hola, BALTO. Adjunto el comprobante de Yape del pedido @number por @total. Por favor, confirmen la recepción.', ['@number' => $number, '@total' => $formatted_total]);
-        $pane_form['receipt'] = [
-          '#type' => 'link',
-          '#title' => $this->t('Enviar comprobante por WhatsApp'),
-          '#url' => Url::fromUri('https://wa.me/51' . $phone, ['query' => ['text' => (string) $receipt_message]]),
-          '#attributes' => ['class' => ['text-link'], 'target' => '_blank', 'rel' => 'noopener noreferrer'],
-        ];
       }
       if (!empty($business['catalog_is_example'])) {
         $pane_form['example'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => $this->t('El catálogo actual tiene productos, precios y existencias de ejemplo. No pagues basándote en esos importes; espera la confirmación de BALTO.')];
@@ -163,7 +161,7 @@ final class OrderConfirmation extends CheckoutPaneBase {
     $pane_form['document']['#attributes']['aria-label'] = $this->t('Comprobante de tu pedido');
     $pane_form['document']['pdf'] = ['#type' => 'link', '#title' => $this->t('Ver comprobante PDF'), '#url' => Url::fromRoute('vet_api.receipt_pdf', ['commerce_order' => $this->order->id()]), '#attributes' => ['class' => ['button'], 'target' => '_blank', 'rel' => 'noopener']];
     $details = ['#type' => 'container', '#weight' => 0, '#attributes' => ['class' => ['order-confirmation-details']]];
-    foreach (['method', 'instructions', 'pickup', 'yape_qr', 'whatsapp', 'receipt', 'example'] as $key) {
+    foreach (['method', 'instructions', 'pickup', 'yape_qr', 'yape_upload', 'whatsapp', 'receipt', 'example'] as $key) {
       if (isset($pane_form[$key])) { $details[$key] = $pane_form[$key]; unset($pane_form[$key]); }
     }
     if (count($details) > 3) $pane_form['details'] = $details;

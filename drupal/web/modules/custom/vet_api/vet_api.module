@@ -134,6 +134,19 @@ function vet_api_commerce_order_view(array &$build, \Drupal\commerce_order\Entit
       'customer' => ['#type' => 'item', '#title' => t('Datos para coordinar el retiro'), 'value' => ['#plain_text' => $order->getData('vet_customer_name', '') . ' · ' . $order->getData('vet_customer_phone', '')]],
       'instructions' => ['#type' => 'html_tag', '#tag' => 'p', '#value' => t('Verifica el dinero recibido antes de registrar el pago. Las unidades quedan apartadas al registrar el pedido y se devuelven al stock al cancelarlo. No se descuentan otra vez al recibir el pago.')],
     ];
+    $capture = (array) $order->getData('balto_yape_capture');
+    if (!empty($capture['time']) && \Drupal::currentUser()->hasPermission('review yape captures')) {
+      $src = \Drupal\Core\Url::fromRoute('vet_api.yape_receipt_image', ['commerce_order' => $order->id()])->toString();
+      $build['vet_manual']['yape_capture'] = ['#type' => 'container', '#attributes' => ['class' => ['yape-capture-review']],
+        'title' => ['#type' => 'html_tag', '#tag' => 'strong', '#value' => t('Captura de Yape enviada por el cliente el @date · @status', ['@date' => \Drupal::service('date.formatter')->format((int) $capture['time'], 'custom', 'd/m/Y H:i'), '@status' => ['aprobada' => t('Aprobada'), 'rechazada' => t('Rechazada')][$capture['status'] ?? ''] ?? t('Por revisar')])],
+        'img' => ['#type' => 'html_tag', '#tag' => 'img', '#attributes' => ['src' => $src, 'alt' => t('Captura del pago con Yape'), 'style' => 'display:block;max-width:320px;max-height:520px;margin:8px 0;border:1px solid #ccc;border-radius:8px']],
+        'open' => ['#type' => 'link', '#title' => t('Abrir captura en tamaño completo'), '#url' => \Drupal\Core\Url::fromRoute('vet_api.yape_receipt_image', ['commerce_order' => $order->id()]), '#attributes' => ['target' => '_blank', 'rel' => 'noopener']],
+        'note' => ['#type' => 'html_tag', '#tag' => 'p', '#value' => t('Revisa en tu app de Yape que llegó el monto exacto y apruébala. Si no llegó, recházala y el cliente podrá enviar otra.')],
+      ];
+      if (!$order->isPaid() && $order->getState()->getId() !== 'canceled' && ($capture['status'] ?? 'pendiente') === 'pendiente') {
+        $build['vet_manual']['yape_capture']['review'] = \Drupal::formBuilder()->getForm(\Drupal\vet_api\Form\YapeCaptureReviewForm::class, $order);
+      }
+    }
   }
   if ($order->getData('vet_simulated')) {
     $build['vet_demo'] = ['#type' => 'container', '#weight' => -100, '#attributes' => ['class' => ['checkout-demo-notice']],
@@ -275,8 +288,8 @@ function vet_api_form_user_register_form_alter(array &$form, \Drupal\Core\Form\F
     '#title' => t('No rellenar este campo'),
     '#required' => FALSE,
     '#attributes' => ['autocomplete' => 'off', 'tabindex' => '-1'],
-    '#prefix' => '<div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true">',
-    '#suffix' => '</div>',
+    // El tema (store-fixes.css) lo saca de la pantalla con la clase form-item-balto-website.
+    '#wrapper_attributes' => ['aria-hidden' => 'true'],
     '#weight' => 1000,
   ];
   $form['#validate'] = array_merge(['vet_api_register_antibot_validate'], $form['#validate'] ?? []);

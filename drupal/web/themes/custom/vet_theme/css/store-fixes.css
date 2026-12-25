@@ -153,3 +153,6 @@ main.interior-page:has(#user-login-form) h1::after { font-size: 15px; margin-top
 .breadcrumb a, nav[aria-label*="igas"] a, nav[aria-label*="readcrumb"] a, .catalog-breadcrumb a, .product-breadcrumb a { text-decoration: none !important; border-bottom: 0 !important; }
 .breadcrumb a:hover, nav[aria-label*="igas"] a:hover, nav[aria-label*="readcrumb"] a:hover, .catalog-breadcrumb a:hover, .product-breadcrumb a:hover { color: var(--green); }
 .catalog-breadcrumb a, .catalog-breadcrumb a:hover, .product-breadcrumb a, .product-breadcrumb a:hover { text-decoration: none !important; border-bottom: 0 !important; }
+/* Campo trampa anti-robots del registro: fuera de pantalla para personas, visible solo para robots. */
+.form-item-balto-website, .js-form-item-balto-website, .form-item--balto-website { position: absolute !important; left: -9999px !important; top: auto !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
+main.interior-page:has(#user-register-form) h1 { margin-bottom: 20px; text-align: center; }

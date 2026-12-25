@@ -89,6 +89,7 @@ services:
       - '${BIND_ADDRESS:-127.0.0.1}:${DRUPAL_PORT:-8080}:80'
     volumes:
       - drupal_files:/opt/drupal/web/sites/default/files
+      - drupal_private:/opt/drupal/private
     networks: [backend]
     depends_on:
       mariadb:
@@ -161,6 +162,7 @@ services:
 volumes:
   mariadb_data:
   drupal_files:
+  drupal_private:
   n8n_data:
 
 networks:
